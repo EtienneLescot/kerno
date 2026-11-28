@@ -1,0 +1,16 @@
+node_modules
+coverage
+.env
+*.log
+apps/console/dist
+apps/site/dist
+reports
+.terraform/
+*.tfstate
+*.tfstate.*
+terraform.tfvars
+plan.out
+plan.json
+dump.rdb
+infra/terraform/budget/.build/
+journey-out

@@ -1,0 +1,12 @@
+{
+  "admit": "25c6ddef476e9ac9653c6f5e196577408a607957",
+  "append": "3420e2aca2ad6ca17a91a1079f0dcf06e3fab023",
+  "claim": "033557e9723ae1117ba8e46781ae42300ebde637",
+  "delete": "55dab2c352ee1ff9c88d1daa5159d4eb678ff574",
+  "meter_ops": "bc4e21211d0d5f6f6dc0ee5edf3f5235ef4fe4e0",
+  "meter_roll": "f85b02be41debb57b7431ca41d7b494de29a893e",
+  "read": "423c6ad260813cf80807e89ef52bf5b0dcba2765",
+  "release": "233c68bc677d08ec76235b3d81c9a82386360b55",
+  "sweep_one": "8caeda88cdf30d061e9f7cbd8403d7f1f2c77ef0",
+  "write": "c7ec7e89e6f229c2785e7e915c828a7b415b8a9a"
+}

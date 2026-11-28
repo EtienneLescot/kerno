@@ -1,0 +1,42 @@
+{
+  "compilerOptions": {
+    "target": "ES2023",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "lib": ["ES2023"],
+    "types": ["node"],
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "useUnknownInCatchVariables": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "verbatimModuleSyntax": false,
+    "baseUrl": ".",
+    "paths": {
+      "@kerno/core": ["packages/core/src/index.ts"],
+      "@kerno/db": ["packages/db/src/index.ts"],
+      "@kerno/bus": ["packages/bus/src/index.ts"],
+      "@kerno/mcp": ["packages/mcp/src/index.ts"],
+      "@kerno/export": ["packages/export/src/index.ts"],
+      "@kerno/acl": ["packages/acl/src/index.ts"],
+      "@kerno/iam": ["packages/iam/src/index.ts"],
+      "@kerno/audit": ["packages/audit/src/index.ts"],
+      "@kerno/kv": ["packages/kv/src/index.ts"],
+      "@kerno/mail": ["packages/mail/src/index.ts"]
+    }
+  },
+  "include": [
+    "packages/*/src/**/*.ts",
+    "apps/*/src/**/*.ts",
+    "tests/**/*.ts",
+    "vitest.config.ts",
+    "apps/console/build.ts"
+  ],
+  "exclude": ["apps/console/src/**"]
+}

@@ -1,0 +1,124 @@
+# Environnement local Kerno : `docker compose up -d --wait` puis `pnpm db:migrate && pnpm db:seed`.
+# Application complète en conteneurs : `docker compose --profile app up -d --build` (bus :8080, console :8081,
+# e-mails sur http://localhost:8025).
+name: kerno
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: kerno
+    ports: ["5432:5432"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d kerno"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  valkey:
+    image: valkey/valkey:8-alpine
+    # noeviction : une clé de mémoire ne doit jamais être évincée silencieusement (SPEC §2.1)
+    command: ["valkey-server", "--maxmemory-policy", "noeviction", "--appendonly", "yes", "--appendfsync", "everysec"]
+    ports: ["6379:6379"]
+    volumes: [valkeydata:/data]
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  mailpit:
+    image: axllent/mailpit:v1.21
+    ports: ["8025:8025", "1025:1025"]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8025/livez"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+
+  # Migrations + catalogue de prix, avant tout service applicatif (évite un worker lancé sur une base vide).
+  migrate:
+    build: { context: ., dockerfile: docker/Dockerfile }
+    environment:
+      KERNO_APP: migrate
+      DATABASE_URL: postgres://postgres:postgres@postgres:5432/kerno
+    depends_on:
+      postgres: { condition: service_healthy }
+    profiles: ["app"]
+
+  bus:
+    build: { context: ., dockerfile: docker/Dockerfile }
+    environment:
+      KERNO_APP: bus
+      PORT: "8080"
+      VALKEY_URL: redis://valkey:6379
+      DATABASE_URL: postgres://postgres:postgres@postgres:5432/kerno
+      NODE_ENV: development
+      PUBLIC_BASE_URL: http://localhost:8080
+      # Même poivre que le control : les clés créées dans la console sont vérifiées par le bus.
+      KERNO_PEPPERS: ${KERNO_PEPPERS:-{"1":"dev-pepper-dev-pepper-dev-pepper"}}
+      ALLOWED_ORIGINS: http://localhost:8081
+      EXPORT_TOKEN_SECRET: ${EXPORT_TOKEN_SECRET:-dev-only-export-secret-change-me-0000}
+      KERNO_DEV_KEYS: ${KERNO_DEV_KEYS:-[]}
+    ports: ["8080:8080"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      valkey: { condition: service_healthy }
+      migrate: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8080/readyz"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    profiles: ["app"]
+
+  worker:
+    build: { context: ., dockerfile: docker/Dockerfile }
+    environment:
+      KERNO_APP: worker
+      VALKEY_URL: redis://valkey:6379
+      DATABASE_URL: postgres://postgres:postgres@postgres:5432/kerno
+      SMTP_URL: smtp://mailpit:1025
+      PUBLIC_URL: http://localhost:8081
+    depends_on:
+      postgres: { condition: service_healthy }
+      valkey: { condition: service_healthy }
+      migrate: { condition: service_completed_successfully }
+    profiles: ["app"]
+
+  control:
+    build: { context: ., dockerfile: docker/Dockerfile }
+    environment:
+      KERNO_APP: control
+      PORT: "8081"
+      NODE_ENV: development
+      VALKEY_URL: redis://valkey:6379
+      DATABASE_URL: postgres://postgres:postgres@postgres:5432/kerno
+      PUBLIC_URL: http://localhost:8081
+      BUS_PUBLIC_URL: http://localhost:8080
+      KERNO_PEPPERS: ${KERNO_PEPPERS:-{"1":"dev-pepper-dev-pepper-dev-pepper"}}
+      ALLOWED_ORIGINS: http://localhost:8081
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:-dev-only-better-auth-secret-change-me-0000}
+      EXPORT_TOKEN_SECRET: ${EXPORT_TOKEN_SECRET:-dev-only-export-secret-change-me-0000}
+      SMTP_URL: smtp://mailpit:1025
+      MAIL_FROM: "Kerno <no-reply@kerno.md>"
+    ports: ["8081:8081"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      valkey: { condition: service_healthy }
+      migrate: { condition: service_completed_successfully }
+      mailpit: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8081/healthz"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    profiles: ["app"]
+
+volumes:
+  pgdata:
+  valkeydata:

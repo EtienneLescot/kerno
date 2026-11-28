@@ -1,0 +1,71 @@
+{
+  "name": "kerno",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p apps/console/tsconfig.json --noEmit",
+    "lint": "biome check .",
+    "format": "biome format --write .",
+    "db:migrate": "tsx packages/db/src/cli.ts up",
+    "db:rollback": "tsx packages/db/src/cli.ts rollback",
+    "db:status": "tsx packages/db/src/cli.ts status",
+    "db:seed": "tsx packages/db/src/cli.ts seed",
+    "lua:lock": "tsx packages/bus/src/lock-cli.ts",
+    "dev:bus": "tsx watch apps/bus/src/main.ts",
+    "dev:worker": "tsx watch apps/worker/src/main.ts",
+    "start:bus": "tsx apps/bus/src/main.ts",
+    "start:worker": "tsx apps/worker/src/main.ts",
+    "test": "vitest run",
+    "test:m1": "vitest run tests/m1",
+    "test:m2": "vitest run tests/m2",
+    "test:coverage": "vitest run --coverage",
+    "dev:control": "tsx watch apps/control/src/main.ts",
+    "start:control": "tsx apps/control/src/main.ts",
+    "audit:verify": "tsx packages/audit/src/cli.ts",
+    "test:m3": "vitest run tests/m3",
+    "console:build": "tsx apps/console/build.ts",
+    "console:dev": "tsx apps/console/build.ts --watch",
+    "test:e2e": "vitest run tests/e2e",
+    "ops": "tsx apps/worker/src/main-ops.ts",
+    "test:m5": "vitest run tests/m5 tests/e2e",
+    "test:m4": "vitest run tests/m4"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.3.4",
+    "@modelcontextprotocol/sdk": "1.23.0",
+    "@types/node": "^22.10.0",
+    "@types/pg": "^8.11.10",
+    "@types/yauzl": "^2.10.3",
+    "@types/yazl": "^2.4.5",
+    "@vitest/coverage-v8": "4.0.8",
+    "axe-core": "4.10.3",
+    "esbuild": "0.28.2",
+    "fast-check": "4.3.0",
+    "lighthouse": "13.6.0",
+    "playwright": "1.63.0",
+    "typescript": "~5.9.3",
+    "vitest": "4.1.12",
+    "yaml": "2.8.1",
+    "yauzl": "3.2.0"
+  },
+  "dependencies": {
+    "@hono/node-server": "1.19.19",
+    "ajv": "8.17.1",
+    "ajv-formats": "3.0.1",
+    "better-auth": "1.7.20",
+    "hono": "4.12.34",
+    "iovalkey": "0.3.3",
+    "kysely": "0.29.9",
+    "pg": "8.16.3",
+    "tsx": "4.23.15",
+    "yazl": "3.3.1"
+  },
+  "bin": {
+    "kerno-audit-verify": "packages/audit/src/cli.ts"
+  },
+  "license": "AGPL-3.0-only"
+}
