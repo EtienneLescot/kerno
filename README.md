@@ -1,21 +1,17 @@
 # Kerno
 
-**Switch tools, keep the thread.** Kerno is a versioned data layer for your team's knowledge: living
-documents (documentation, decisions, specifications, project status, task lists, conventions) that
-people and AI assistants read and write together. Claude, ChatGPT, Codex, Cursor or your own
-scripts reach the same documents through the [Model Context Protocol](https://modelcontextprotocol.io)
-(Streamable HTTP) or a REST API, with full history, diffs, locks for long edits, sharing between
-teams and organizations, and a tamper-evident audit log. Use it as a documentation base, a project
-management backbone, or the shared context of your agents.
+**Switch tools, keep the thread.** Kerno is a shared, versioned memory for AI agents, exposed over
+the [Model Context Protocol](https://modelcontextprotocol.io) (Streamable HTTP) and a REST API.
+Claude, ChatGPT, Codex, Cursor or your own scripts read and write the same living documents
+(decisions, specs, project status, conventions), with history, diffs, claims, sharing between
+teams and organizations, and a tamper-evident audit log.
 
-This repository is the complete product: the document engine, the MCP server, the control plane
+This repository is the complete product: the memory engine, the MCP server, the control plane
 (accounts, API keys, OAuth 2.1 for MCP connectors, members, shares) and the web console. The
 hosted service at **[kerno.md](https://kerno.md)** (operated in France, on Scaleway) runs this code,
 plus billing and hosting that are specific to that instance.
 
-> Français : Kerno est une couche de données versionnée pour les connaissances d'une équipe : des
-> documents vivants (documentation, décisions, spécifications, état des projets, conventions) que
-> les personnes et les assistants IA lisent et écrivent ensemble, en MCP et en REST.
+> Français : Kerno est une mémoire partagée et versionnée pour agents IA, exposée en MCP et en REST.
 > Ce dépôt contient le produit complet (moteur, serveur MCP, control plane, console). Le service
 > hébergé [kerno.md](https://kerno.md) exécute ce code, avec en plus la facturation et l'hébergement
 > propres à cette instance. Licence AGPL-3.0.
@@ -26,7 +22,7 @@ plus billing and hosting that are specific to that instance.
   `memory_assemble`, `memory_history`, `memory_diff`, `memory_claim`/`memory_release`,
   `memory_delete`, `memory_export` and four sharing tools) with a published contract
   (`packages/mcp/src/tools.contract.json`) and server-side skills served to clients.
-- **Versioned documents**: optimistic concurrency (`expected_version`), full history, diffs, claims
+- **Versioned topics**: optimistic concurrency (`expected_version`), full history, diffs, claims
   for long edits, append-only logs.
 - **Fine-grained access**: API keys with path-pattern scopes, grants, teams, service accounts,
   cross-organization shares (read, append, write, with end dates), PostgreSQL row-level security.
@@ -88,7 +84,7 @@ KV_BACKEND=postgres pnpm test          # PostgreSQL-only hot store (serverless)
 ```
 packages/core      grammar, permissions, errors, API keys, UTC time, Prometheus metrics
 packages/db        migrations (dbmate format), withOrg (RLS), configuration mirror
-packages/bus       document engine (BusService), Lua scripts, hot-store keys
+packages/bus       Lua scripts, hot-store keys, BusService
 packages/kv        hot store: Valkey or PostgreSQL (PgKv)
 packages/mcp       stateless MCP server, tools.contract.json
 packages/export    kerno-export/1 export and import, download tokens
