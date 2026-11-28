@@ -89,7 +89,7 @@ export async function overviewPage(o: Org): Promise<Child[]> {
             }),
       ),
       stat(
-        tr({ fr: 'Mémoire utilisée', en: 'Memory used' }),
+        tr({ fr: 'Stockage utilisé', en: 'Storage used' }),
         fmtBytes(bill.usage.storage_bytes_now),
         tr({
           fr: `${fmtBytes(bill.usage.storage_avg_bytes)} en moyenne ce mois-ci`,

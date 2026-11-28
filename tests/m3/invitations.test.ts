@@ -75,8 +75,8 @@ describe('invitation to a shared folder', () => {
     expect(mail.subject).toBe('Claire Martin vous partage « clients/acme » sur Kerno');
     expect(mail.text).toContain('Claire Martin (Studio Claire) vous partage le dossier « clients/acme »');
     expect(mail.text).toContain('Claire Martin (Studio Claire) is sharing the folder "clients/acme"');
-    expect(mail.text).toContain('Kerno est une mémoire partagée pour les assistants IA');
-    expect(mail.text).toContain('Kerno is a shared memory for AI assistants');
+    expect(mail.text).toContain('Kerno est un espace de travail headless');
+    expect(mail.text).toContain('Kerno is a headless workspace');
     expect(mail.text).toContain('Partagé avec Kerno · kerno.md');
     expect(mail.text).toContain('Shared with Kerno · kerno.md');
     expect(mail.text).toContain('utm_source=invitation');
@@ -202,7 +202,7 @@ describe('invitation to join a space', () => {
     expect(mail.subject).toBe('Claire Martin vous invite à rejoindre Studio Claire sur Kerno');
     expect(mail.text).toContain(`l’espace Studio Claire (@${space.slug}) sur Kerno, en tant que membre`);
     expect(mail.text).toContain(`the workspace Studio Claire (@${space.slug}) on Kerno, as a member`);
-    expect(mail.text).toContain('Kerno is a shared memory for AI assistants');
+    expect(mail.text).toContain('Kerno is a headless workspace');
     expect(mail.text).toContain('Partagé avec Kerno · kerno.md');
     expect(mail.text).toMatch(/\/invitations\/[0-9a-f-]{36}/);
     expect(events).toContainEqual({

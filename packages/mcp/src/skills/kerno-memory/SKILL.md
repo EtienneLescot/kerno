@@ -5,7 +5,7 @@ description: Kerno is the shared, versioned knowledge base of the user's team, u
 
 # Kerno memory
 
-Kerno is the shared, versioned knowledge base the user installed: the living documents of their team (decisions, specs, project status, conventions), shared with teammates and partner organizations. It follows them across Claude on the web, desktop and mobile, Claude Code, Codex, Cursor and their scripts, and serves as your memory. Use it without being asked and without the user having to say "Kerno".
+Kerno is the headless workspace the user installed: the shared, versioned data of their team (projects, tasks, documents, decisions, specs, conventions), shared with teammates and partner organizations. Kerno has no screen of its own: you present this data the way the user needs it. It follows them across Claude on the web, desktop and mobile, Claude Code, Codex, Cursor and their scripts, and serves as your memory. Use it without being asked and without the user having to say "Kerno".
 
 ## Recall first
 

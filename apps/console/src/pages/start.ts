@@ -227,12 +227,12 @@ export async function startPage(o: Org, nav: NavInfo): Promise<Child[]> {
       member ? tr({ fr: 'Bienvenue', en: 'Welcome' }) : tr({ fr: 'Premier pas', en: 'Get started' }),
       member
         ? tr({
-            fr: `Vous avez rejoint ${o.name}. Connectez votre outil : il partagera la mémoire de l’équipe.`,
-            en: `You have joined ${o.name}. Connect your tool: it will share the team’s memory.`,
+            fr: `Vous avez rejoint ${o.name}. Connectez votre outil : il travaillera sur les données de l’équipe.`,
+            en: `You have joined ${o.name}. Connect your tool: it will work on the team’s data.`,
           })
         : tr({
-            fr: 'Trois étapes pour que vos agents partagent la même mémoire.',
-            en: 'Three steps for your agents to share the same memory.',
+            fr: 'Trois étapes pour mettre vos agents à la page.',
+            en: 'Three steps to get your agents on the same page.',
           }),
       [
         connected

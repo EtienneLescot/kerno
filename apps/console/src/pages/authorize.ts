@@ -155,16 +155,16 @@ export async function authorizePage(id: string): Promise<Child[]> {
             value: 'write',
             label: tr({ fr: 'Lire et enregistrer', en: 'Read and save' }),
             desc: tr({
-              fr: 'Recommandé : l’application retrouve et complète la mémoire de l’espace.',
-              en: 'Recommended: the application can find and add to the workspace memory.',
+              fr: 'Recommandé : l’application lit et complète les données de l’espace.',
+              en: 'Recommended: the application can read and add to the workspace data.',
             }),
           },
           {
             value: 'read',
             label: tr({ fr: 'Lecture seule', en: 'Read only' }),
             desc: tr({
-              fr: 'L’application consulte la mémoire sans rien modifier.',
-              en: 'The application can view the memory without changing anything.',
+              fr: 'L’application consulte les données sans rien modifier.',
+              en: 'The application can view the data without changing anything.',
             }),
           },
         ],
@@ -198,8 +198,8 @@ export async function authorizePage(id: string): Promise<Child[]> {
     pageHead(
       tr({ fr: `Connecter ${name} à Kerno`, en: `Connect ${name} to Kerno` }),
       tr({
-        fr: `${name} demande l’accès à la mémoire de votre espace. Vous serez ensuite renvoyé vers ${r.redirect_host}.`,
-        en: `${name} is requesting access to your workspace memory. You will then be sent back to ${r.redirect_host}.`,
+        fr: `${name} demande l’accès aux données de votre espace. Vous serez ensuite renvoyé vers ${r.redirect_host}.`,
+        en: `${name} is requesting access to your workspace data. You will then be sent back to ${r.redirect_host}.`,
       }),
     ),
     h(

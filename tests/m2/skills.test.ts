@@ -124,7 +124,7 @@ describe('positionnement : base partagée et versionnée, mémoire par défaut',
   it('consignes et descriptions présentent une base d’équipe partagée sans perdre les déclencheurs spontanés', async () => {
     const r = await modern('server/discover');
     const ins: string = r.json.result.instructions;
-    expect(ins).toMatch(/^Kerno is the shared, versioned knowledge base/);
+    expect(ins).toMatch(/^Kerno is the headless workspace/);
     expect(ins).toMatch(/partner organizations/);
     expect(ins).toMatch(/memory by default, without being asked/);
     expect(ins).toMatch(/Recall: at the start of a task/);

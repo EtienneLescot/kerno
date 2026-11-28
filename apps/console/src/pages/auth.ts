@@ -125,8 +125,8 @@ export function previewText(p: SharePreview): Child[] {
 
 /** Kerno en une phrase, pour la personne invitée qui ne le connaît pas. */
 export const PITCH = tr({
-  fr: 'Kerno est une mémoire partagée pour les assistants IA (Claude, ChatGPT, Codex, Cursor…) : les décisions et documents de travail suivent d’un outil à l’autre et d’une personne à l’autre.',
-  en: 'Kerno is a shared memory for AI assistants (Claude, ChatGPT, Codex, Cursor…): decisions and working documents follow you from one tool, and one person, to the next.',
+  fr: 'Kerno est un espace de travail headless : les projets, documents et décisions d’une équipe, que chacun lit et modifie depuis son assistant IA (Claude, ChatGPT, Gemini, Codex…). Pour mettre tout le monde à la page.',
+  en: 'Kerno is a headless workspace: a team’s projects, documents and decisions, which everyone reads and edits from their own AI assistant (Claude, ChatGPT, Gemini, Codex…). To get everyone on the same page.',
 });
 
 export async function loginPage(): Promise<Child[]> {
@@ -583,8 +583,8 @@ async function acceptInto(o: { id: string; slug: string }, token: string, p: Sha
       'ok',
       p
         ? tr({
-            fr: `Partage accepté : ${what} de ${from} est maintenant dans votre mémoire, sous ${from}/.`,
-            en: `Share accepted: ${what} from ${from} is now in your memory, under ${from}/.`,
+            fr: `Partage accepté : ${what} de ${from} est maintenant dans votre espace, sous ${from}/.`,
+            en: `Share accepted: ${what} from ${from} is now in your workspace, under ${from}/.`,
           })
         : tr({ fr: 'Partage accepté.', en: 'Share accepted.' }),
     ),
@@ -610,8 +610,8 @@ async function acceptInto(o: { id: string; slug: string }, token: string, p: Sha
                 en: `Tools connected to your workspace read this share under ${from || '@…'}/, with nothing to copy. Just ask them what was decided.`,
               })
             : tr({
-                fr: 'Connectez Claude, ChatGPT, Codex ou Cursor à Kerno en deux minutes : il lira ce partage et s’en servira comme mémoire, sans que vous ayez à le lui rappeler.',
-                en: 'Connect Claude, ChatGPT, Codex or Cursor to Kerno in two minutes: it will read this share and use it as memory, without you having to remind it.',
+                fr: 'Connectez Claude, ChatGPT, Codex ou Cursor à Kerno en deux minutes : il lira ce partage et s’en servira, sans que vous ayez à le lui rappeler.',
+                en: 'Connect Claude, ChatGPT, Codex or Cursor to Kerno in two minutes: it will read this share and use it, without you having to remind it.',
               }),
         ),
         connected

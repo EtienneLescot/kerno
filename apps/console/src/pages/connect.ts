@@ -100,8 +100,8 @@ export function commandTabs(secret: string, intro?: Child) {
         'p',
         {},
         tr({
-          fr: 'Validez, cliquez sur « Se connecter » et autorisez l’accès : pas de clé à coller. Le connecteur sert ensuite partout avec votre compte Claude, y compris dans l’app mobile (menu + › Plug-ins d’une conversation). Claude s’en sert ensuite comme mémoire ; s’il répond avec sa seule mémoire intégrée, nommez Kerno : « regarde dans Kerno… ».',
-          en: 'Confirm, click “Connect” and allow access: there is no key to paste. The connector then works everywhere with your Claude account, including the mobile app (the + menu › Plugins in a conversation). Claude then uses it as its memory; if it answers from its built-in memory alone, name Kerno: “check Kerno…”.',
+          fr: 'Validez, cliquez sur « Se connecter » et autorisez l’accès : pas de clé à coller. Le connecteur sert ensuite partout avec votre compte Claude, y compris dans l’app mobile (menu + › Plug-ins d’une conversation). Claude s’en sert ensuite par défaut ; s’il répond avec sa seule mémoire intégrée, nommez Kerno : « regarde dans Kerno… ».',
+          en: 'Confirm, click “Connect” and allow access: there is no key to paste. The connector then works everywhere with your Claude account, including the mobile app (the + menu › Plugins in a conversation). Claude then uses it by default; if it answers from its built-in memory alone, name Kerno: “check Kerno…”.',
         }),
       ),
       h(

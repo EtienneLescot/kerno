@@ -57,7 +57,7 @@ interface Section {
 }
 const SECTIONS: Record<string, Section> = {
   start: { title: tr({ fr: 'Premier pas', en: 'Get started' }), min: 'member', page: startPage },
-  memory: { title: tr({ fr: 'Mémoire', en: 'Memory' }), min: 'member', page: memoryPage },
+  memory: { title: tr({ fr: 'Données', en: 'Data' }), min: 'member', page: memoryPage },
   keys: { title: tr({ fr: 'Clés API', en: 'API keys' }), min: 'member', page: keysPage },
   shares: { title: tr({ fr: 'Partages', en: 'Shares' }), min: 'admin', page: sharesPage },
   audit: { title: tr({ fr: 'Journal', en: 'Audit log' }), min: 'admin', page: auditPage },

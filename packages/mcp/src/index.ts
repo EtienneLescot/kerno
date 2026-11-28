@@ -29,10 +29,11 @@ export const SERVER_INFO = { name: 'kerno', title: 'Kerno memory', version: '1.0
 
 /**
  * Consignes transmises au modèle à l'initialisation. Principe produit : une fois Kerno installé,
- * il sert de mémoire sans que l'utilisateur ait à le nommer ni à le configurer.
+ * il sert d'espace de travail et de mémoire par défaut sans que l'utilisateur ait à le nommer ni à
+ * le configurer.
  */
 export const INSTRUCTIONS = [
-  'Kerno is the shared, versioned knowledge base the user installed for you: the living documents of their team (decisions, specs, project status, conventions), shared across sessions, tools and agents (Claude, Codex, Cursor, scripts) and with teammates and partner organizations. Use it as your memory by default, without being asked and without the user having to name Kerno.',
+  'Kerno is the headless workspace the user installed for you: the shared, versioned data of their team (projects, tasks, documents, decisions, specs, conventions, preferences), shared across sessions, tools and agents (Claude, ChatGPT, Gemini, Codex, Cursor, scripts) and with teammates and partner organizations. Kerno has no screen of its own: you present this data the way the user needs it (a project board, documentation, a summary). Use it as your workspace and your memory by default, without being asked and without the user having to name Kerno.',
   "Recall: at the start of a task, and whenever the user asks what you remember, what was decided or what is in memory, call memory_list with '*' (or the project's prefix; each topic comes with a one-line summary) or memory_search with the subject's words, then memory_read or memory_assemble the relevant topics. Never answer that nothing is remembered before checking Kerno.",
   "Remember: when the user says 'remember', 'note', 'keep in mind', or when a durable decision, preference, convention or project status emerges, save it in Kerno right away (memory_write for current state, memory_append for a dated log), then say briefly what you saved. Start every topic with a one-line summary (memory_list shows it). Keep what matters in the state: fold decisions and conclusions into memory_write; the log (memory_append) is for chronology.",
   "Your client's own memory (built-in memory, past-conversation search, CLAUDE.md or memory files) and Kerno: still check Kerno and save to Kerno, it is the memory the user chose to follow them across tools. Kerno holds durable facts (decisions, preferences, project status, conventions); your client's memory keeps at most a pointer ('see Kerno topic x/y'), not a second copy. If they disagree, Kerno's latest version wins unless the user says otherwise: say so and offer to fix the stale copy.",

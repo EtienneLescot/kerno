@@ -107,8 +107,8 @@ export function applyDocumentLang() {
   const desc = document.querySelector<HTMLMetaElement>('meta[name="description"]');
   if (desc)
     desc.content = tr({
-      fr: 'Console Kerno : mémoire partagée pour agents IA, hébergée en France.',
-      en: 'Kerno console: shared memory for AI agents, hosted in France.',
+      fr: 'Console Kerno : l’espace de travail headless, hébergé en France.',
+      en: 'Kerno console: the headless workspace, hosted in France.',
     });
   const skip = document.querySelector<HTMLAnchorElement>('a.skip');
   if (skip) skip.textContent = tr({ fr: 'Aller au contenu', en: 'Skip to content' });

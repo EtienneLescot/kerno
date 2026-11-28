@@ -823,7 +823,7 @@ export async function memoryPage(o: Org): Promise<Child[]> {
     h(
       'div',
       { class: 'field' },
-      h('label', { for: 'mem-q' }, tr({ fr: 'Rechercher dans la mémoire', en: 'Search memory' })),
+      h('label', { for: 'mem-q' }, tr({ fr: 'Rechercher dans les données', en: 'Search data' })),
       h('input', {
         id: 'mem-q',
         name: 'q',
@@ -873,7 +873,7 @@ export async function memoryPage(o: Org): Promise<Child[]> {
 
   return [
     pageHead(
-      tr({ fr: 'Mémoire', en: 'Memory' }),
+      tr({ fr: 'Données', en: 'Data' }),
       tr({
         fr: 'Ce que vos agents ont enregistré dans Kerno, avec vos droits : vérifiez, comparez, corrigez.',
         en: 'What your agents saved in Kerno, with your rights: check, compare, correct.',

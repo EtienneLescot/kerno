@@ -1,21 +1,24 @@
 # Kerno
 
-**Switch tools, keep the thread.** Kerno is a versioned data layer for your team's knowledge: living
-documents (documentation, decisions, specifications, project status, task lists, conventions) that
-people and AI assistants read and write together. Claude, ChatGPT, Codex, Cursor or your own
-scripts reach the same documents through the [Model Context Protocol](https://modelcontextprotocol.io)
-(Streamable HTTP) or a REST API, with full history, diffs, locks for long edits, sharing between
-teams and organizations, and a tamper-evident audit log. Use it as a documentation base, a project
-management backbone, or the shared context of your agents.
+**The headless workspace. To get everyone on the same page.**
+
+Kerno holds a team's data (projects, tasks, documents, decisions, conventions) and has no screen of
+its own: the AI agents people already use are the interface. Claude, ChatGPT, Gemini, Codex, Cursor
+or your own scripts read and write the same data through the
+[Model Context Protocol](https://modelcontextprotocol.io) (Streamable HTTP) or a REST API, and
+present it on demand as a project board, documentation or working memory. Everything is versioned,
+with full history, diffs, locks for long edits, sharing between teams and organizations, and a
+tamper-evident audit log. Kerno is not tied to any AI provider. What a headless workspace is:
+[kerno.md/en/headless-workspace](https://kerno.md/en/headless-workspace/).
 
 This repository is the complete product: the document engine, the MCP server, the control plane
 (accounts, API keys, OAuth 2.1 for MCP connectors, members, shares) and the web console. The
 hosted service at **[kerno.md](https://kerno.md)** (operated in France, on Scaleway) runs this code,
 plus billing and hosting that are specific to that instance.
 
-> Français : Kerno est une couche de données versionnée pour les connaissances d'une équipe : des
-> documents vivants (documentation, décisions, spécifications, état des projets, conventions) que
-> les personnes et les assistants IA lisent et écrivent ensemble, en MCP et en REST.
+> Français : Kerno, l'espace de travail headless. Il garde les données d'une équipe (projets,
+> tâches, documents, décisions), et les assistants IA de chacun les lisent, les écrivent et les
+> présentent à la demande, en MCP et en REST.
 > Ce dépôt contient le produit complet (moteur, serveur MCP, control plane, console). Le service
 > hébergé [kerno.md](https://kerno.md) exécute ce code, avec en plus la facturation et l'hébergement
 > propres à cette instance. Licence AGPL-3.0.

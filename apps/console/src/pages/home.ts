@@ -224,8 +224,8 @@ export async function newSpacePage(): Promise<Child[]> {
     pageHead(
       tr({ fr: 'Créer un espace', en: 'Create a workspace' }),
       tr({
-        fr: 'Un espace réunit une équipe, ses clés et sa mémoire. Chacun a sa facturation et ses droits.',
-        en: 'A workspace brings together a team, its keys and its memory. Each one has its own billing and permissions.',
+        fr: 'Un espace réunit une équipe, ses clés et ses données. Chacun a sa facturation et ses droits.',
+        en: 'A workspace brings together a team, its keys and its data. Each one has its own billing and permissions.',
       }),
     ),
     spaceForm(),

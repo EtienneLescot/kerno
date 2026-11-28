@@ -29,7 +29,7 @@ import { statusNotice } from './overview.ts';
 const DAY = 86_400_000;
 const BARS = 30;
 const OPS = tr({ fr: 'Opérations', en: 'Operations' });
-const MEMORY = tr({ fr: 'Mémoire', en: 'Memory' });
+const MEMORY = tr({ fr: 'Stockage', en: 'Storage' });
 const NONE = tr({ fr: 'Aucun', en: 'None' });
 const SAVE = tr({ fr: 'Enregistrer', en: 'Save' });
 const PAYG_ON = tr({ fr: 'Paiement à l’usage activé.', en: 'Pay as you go is now active.' });
@@ -204,8 +204,8 @@ export async function billingPage(o: Org): Promise<Child[]> {
           'p',
           { class: 'hint' },
           tr({
-            fr: `opérations sur ${fmtNum(b.free_tier.operations)} offertes · mémoire : ${fmtBytes(b.usage.storage_bytes_now)} sur ${fmtBytes(b.free_tier.storage_bytes_hard)}`,
-            en: `operations out of ${fmtNum(b.free_tier.operations)} free · memory: ${fmtBytes(b.usage.storage_bytes_now)} of ${fmtBytes(b.free_tier.storage_bytes_hard)}`,
+            fr: `opérations sur ${fmtNum(b.free_tier.operations)} offertes · stockage : ${fmtBytes(b.usage.storage_bytes_now)} sur ${fmtBytes(b.free_tier.storage_bytes_hard)}`,
+            en: `operations out of ${fmtNum(b.free_tier.operations)} free · storage: ${fmtBytes(b.usage.storage_bytes_now)} of ${fmtBytes(b.free_tier.storage_bytes_hard)}`,
           }),
         ),
       )
@@ -402,8 +402,8 @@ export async function billingPage(o: Org): Promise<Child[]> {
       tr({ fr: 'Facturation', en: 'Billing' }),
       free
         ? tr({
-            fr: `Offre gratuite : ${fmtNum(b.free_tier.operations)} opérations et ${fmtBytes(b.free_tier.storage_bytes_hard)} de mémoire chaque mois.`,
-            en: `Free plan: ${fmtNum(b.free_tier.operations)} operations and ${fmtBytes(b.free_tier.storage_bytes_hard)} of memory each month.`,
+            fr: `Offre gratuite : ${fmtNum(b.free_tier.operations)} opérations et ${fmtBytes(b.free_tier.storage_bytes_hard)} de stockage chaque mois.`,
+            en: `Free plan: ${fmtNum(b.free_tier.operations)} operations and ${fmtBytes(b.free_tier.storage_bytes_hard)} of storage each month.`,
           })
         : b.mode === 'payg'
           ? tr({
@@ -635,8 +635,8 @@ function upgradeCard(
           'p',
           { class: 'hint' },
           tr({
-            fr: `${prices.ops} les 1 000 opérations et environ ${prices.gb} le Go de mémoire par mois, au-delà de l’offre gratuite. Prix définitifs : TVA non applicable, article 293 B du CGI. Pas d’abonnement. Plafond réglable.`,
-            en: `${prices.ops} per 1,000 operations and about ${prices.gb} per GB of memory per month, beyond the free plan. Final prices: VAT not applicable, article 293 B of the French General Tax Code. No subscription. Adjustable cap.`,
+            fr: `${prices.ops} les 1 000 opérations et environ ${prices.gb} le Go stocké par mois, au-delà de l’offre gratuite. Prix définitifs : TVA non applicable, article 293 B du CGI. Pas d’abonnement. Plafond réglable.`,
+            en: `${prices.ops} per 1,000 operations and about ${prices.gb} per GB stored per month, beyond the free plan. Final prices: VAT not applicable, article 293 B of the French General Tax Code. No subscription. Adjustable cap.`,
           }),
         )
       : null,

@@ -16,8 +16,8 @@ export type ShareAccess = 'read' | 'append' | 'write';
 
 /** Kerno en une phrase, pour quelqu'un qui n'en a jamais entendu parler. */
 export const KERNO_PITCH: Record<Lang, string> = {
-  fr: 'Kerno est une mémoire partagée pour les assistants IA (Claude, ChatGPT, Codex, Cursor…) : les décisions et documents de travail suivent d’un outil à l’autre et d’une personne à l’autre, hébergés en France.',
-  en: 'Kerno is a shared memory for AI assistants (Claude, ChatGPT, Codex, Cursor…): decisions and working documents follow you from one tool, and one person, to the next, hosted in France.',
+  fr: 'Kerno est un espace de travail headless : les projets, documents et décisions d’une équipe, hébergés en France, que chacun lit et modifie depuis son assistant IA (Claude, ChatGPT, Gemini, Codex…). Pour mettre tout le monde à la page.',
+  en: 'Kerno is a headless workspace: a team’s projects, documents and decisions, hosted in France, which everyone reads and edits from their own AI assistant (Claude, ChatGPT, Gemini, Codex…). To get everyone on the same page.',
 };
 
 const SITE = 'https://kerno.md';
