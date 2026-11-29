@@ -4,6 +4,7 @@ import type { ConfigProvider } from './service.ts';
 export * from './auth.ts';
 export * from './diff.ts';
 export * from './keys.ts';
+export * from './meta.ts';
 export * from './revisions.ts';
 export * from './scripts.ts';
 export * from './service.ts';

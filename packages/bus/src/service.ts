@@ -16,6 +16,15 @@ import type { Authorizer, Principal, Resolution, Scope } from './auth.ts';
 import { unifiedDiff } from './diff.ts';
 import { EXP_ORGS, OrgKeys } from './keys.ts';
 import {
+  joinMeta,
+  mergeMeta,
+  normalizeMeta,
+  splitMeta,
+  supportsMeta,
+  TOPIC_TYPES,
+  type TopicMeta,
+} from './meta.ts';
+import {
   type ActorInfo,
   type RevisionRow,
   type RevisionSource,
@@ -115,6 +124,8 @@ export interface ReadResult {
   version: number;
   content: string | null;
   content_type: string | null;
+  /** Type, statut et champs du topic (en-tête `<!-- kerno … -->`, retiré de `content`). */
+  meta: TopicMeta | null;
   size_bytes: number;
   created_at: string | null;
   updated_at: string | null;
@@ -167,6 +178,8 @@ export interface WriteInput {
   ttl_seconds?: number;
   claim_token?: string;
   override_claim?: boolean;
+  /** Patch de métadonnées (null retire un champ). Absent : celles de la version précédente sont gardées. */
+  meta?: Record<string, unknown>;
 }
 
 export interface ListItem {
@@ -174,6 +187,7 @@ export interface ListItem {
   version: number;
   /** Première ligne utile du contenu (titre ou phrase de résumé), tronquée à 160 caractères. */
   summary: string | null;
+  meta: TopicMeta | null;
   updated_at: string | null;
   updated_by: PrincipalRef | null;
   size_bytes: number;
@@ -244,6 +258,12 @@ export function topicSummary(content: string | null, contentType: string | null)
     if (l) return clip(l);
   }
   return null;
+}
+
+/** Lecture publique : en-tête de métadonnées retiré du contenu et rendu à part. */
+function withMetaSplit(r: ReadResult): ReadResult {
+  const { meta, body } = splitMeta(r.content, r.content_type);
+  return { ...r, content: body, meta };
 }
 
 /** Extrait autour de la première occurrence d'un terme de la requête (accents et casse ignorés). */
@@ -744,12 +764,13 @@ export class BusService {
       }
     }
     await this.ownerWritable(res);
+    const k = new OrgKeys(res.ownerOrgId);
+    const { content, meta } = await this.withMeta(k, res.path, i.content, ct, i.meta);
     const cfg = await this.cfgOf(res.ownerOrgId);
     const ttlS = i.ttl_seconds ?? (cfg.dttl ? Number(cfg.dttl) : 0);
     const metered = await this.admit(p, 'w', 1, res.billedTo === 'self', again);
-    const k = new OrgKeys(res.ownerOrgId);
     const mk = this.meterKeys(res.ownerOrgId);
-    const sha = sha256hex(i.content);
+    const sha = sha256hex(content);
     const r = await this.op(
       'write',
       res,
@@ -769,7 +790,7 @@ export class BusService {
         ],
         args: [
           res.path,
-          i.content,
+          content,
           ct,
           i.expected_version === undefined ? (cfg.rcas === '1' ? '-1' : '') : i.expected_version,
           ttlS * 1000,
@@ -823,7 +844,35 @@ export class BusService {
       previous_version: Number(r[2]),
       updated_at: iso(r[3] as string)!,
       expires_at: iso(ex),
+      meta,
     };
+  }
+
+  /**
+   * Contenu à stocker : un en-tête présent dans `content` fait foi ; sinon les métadonnées de l'état
+   * courant sont gardées. Le patch `meta` s'applique par-dessus. Lecture interne, non comptée.
+   */
+  private async withMeta(
+    k: OrgKeys,
+    path: string,
+    raw: string,
+    ct: string,
+    patch: Record<string, unknown> | undefined,
+  ): Promise<{ content: string; meta: TopicMeta | null }> {
+    if (!supportsMeta(ct)) {
+      if (patch !== undefined)
+        throw new KernoError('INVALID_ARGUMENT', 'meta is only supported for text/markdown and text/plain');
+      return { content: raw, meta: null };
+    }
+    const own = splitMeta(raw, ct);
+    let base = own.meta;
+    if (base === null && own.body === raw) {
+      const [c, pct] = await this.redis.hmget(k.t(path), 'c', 'ct');
+      base = splitMeta(c ?? null, pct).meta;
+    }
+    const meta = patch === undefined ? base : mergeMeta(base, normalizeMeta(patch));
+    const body = own.body ?? '';
+    return { content: joinMeta(meta, body), meta };
   }
 
   /**
@@ -848,14 +897,14 @@ export class BusService {
       r.history_next_before =
         limit && r.history.length >= limit ? (r.history[r.history.length - 1]?.id ?? null) : null;
     await this.labelRefs(p, [r.updated_by, r.claim?.holder, ...r.history.map((h) => h.by)]);
-    if (i.version === undefined || (r.exists && i.version === r.version)) return r;
+    if (i.version === undefined || (r.exists && i.version === r.version)) return withMetaSplit(r);
     const rev = await this.revisionsOrFail().get(res.ownerOrgId, res.path, i.version);
     if (!rev || (r.exists && rev.version > r.version))
       throw new KernoError('NOT_FOUND', `version ${i.version} of '${i.topic}' is not retained`, {
         current_version: r.version,
       });
     const [info] = await this.revisionInfos(p, [rev], r);
-    return {
+    return withMetaSplit({
       ...r,
       version: rev.version,
       content: rev.content,
@@ -866,7 +915,7 @@ export class BusService {
       history: [],
       history_next_before: null,
       current_version: r.version,
-    };
+    });
   }
 
   private revisionsOrFail(): RevisionSource {
@@ -1129,6 +1178,7 @@ export class BusService {
       version: v,
       content: f ? (f[0] as string) : null,
       content_type: f ? (f[1] as string) : null,
+      meta: null, // contenu brut ici (historique, diff) ; read() sépare l'en-tête
       size_bytes: f ? Number(f[2]) : 0,
       created_at: f ? iso(f[3] as string) : null,
       updated_at: f ? iso(f[4] as string) : null,
@@ -1420,9 +1470,16 @@ export class BusService {
     });
   }
 
-  async list(p: Principal, i: { prefix?: string; cursor?: string; limit?: number }) {
+  async list(
+    p: Principal,
+    i: { prefix?: string; cursor?: string; limit?: number; type?: string; status?: string },
+  ) {
     const prefix = i.prefix ?? '*';
     const limit = Math.min(Math.max(i.limit ?? 100, 1), 500);
+    if (i.type !== undefined && !(TOPIC_TYPES as readonly string[]).includes(i.type))
+      throw new KernoError('INVALID_ARGUMENT', `type must be one of ${TOPIC_TYPES.join(', ')}`);
+    if (i.status !== undefined && !/^[a-z_]{2,20}$/.test(i.status))
+      throw new KernoError('INVALID_ARGUMENT', 'invalid status');
     const scope = await this.freshScope(p, prefix);
     await this.admitScope(p, scope, 1);
     const aclv = await this.aclvOf(scope.ownerOrgId || p.orgId);
@@ -1454,10 +1511,14 @@ export class BusService {
         const ref = scope.external ? `@${scope.ownerSlug}/${m.path}` : m.path;
         const r = await this.auth.resolve(p, ref, Perm.read);
         if (r.perms === 0) continue;
+        const sm = splitMeta(m.content, m.content_type);
+        if (i.type !== undefined && (sm.meta?.type ?? 'note') !== i.type) continue;
+        if (i.status !== undefined && sm.meta?.status !== i.status) continue;
         items.push({
           topic: ref,
           version: m.version,
-          summary: topicSummary(m.content, m.content_type),
+          summary: topicSummary(sm.body, m.content_type),
+          meta: sm.meta,
           updated_at: m.updated_at,
           updated_by: await this.principalRef(m.updated_by_actor, m.updated_by_org),
           size_bytes: m.size_bytes,
@@ -1514,6 +1575,7 @@ export class BusService {
       topic: string;
       version: number;
       summary: string | null;
+      meta: TopicMeta | null;
       snippet: string | null;
       updated_at: string;
       updated_by: PrincipalRef | null;
@@ -1532,11 +1594,13 @@ export class BusService {
         const ref = scope.external ? `@${scope.ownerSlug}/${h.path}` : h.path;
         const r = await this.auth.resolve(p, ref, Perm.read);
         if (!perms.has(r.perms, 'read')) continue;
+        const sm = splitMeta(h.content, h.content_type);
         results.push({
           topic: ref,
           version: h.version,
-          summary: topicSummary(h.content, h.content_type),
-          snippet: searchSnippet(h.content, query),
+          summary: topicSummary(sm.body, h.content_type),
+          meta: sm.meta,
+          snippet: searchSnippet(sm.body ?? '', query),
           updated_at: h.updated_at.toISOString(),
           updated_by: await this.principalRef(h.updated_by, h.updated_by_org),
           score: Math.round(h.rank * 10_000) / 10_000,
@@ -1621,12 +1685,17 @@ export class BusService {
         break;
       }
       let block = '';
+      const sm = splitMeta(t.content, t.content_type);
+      const body = sm.body ?? '';
+      const attrs = sm.meta
+        ? `${sm.meta.type ? ` type="${sm.meta.type}"` : ''}${sm.meta.status ? ` status="${sm.meta.status}"` : ''}`
+        : '';
       if (meta)
-        block += `<!-- kerno:topic path="${t.ref}" version="${t.version}" updated_at="${t.updated_at}" -->\n`;
+        block += `<!-- kerno:topic path="${t.ref}" version="${t.version}" updated_at="${t.updated_at}"${attrs} -->\n`;
       if (i.headings) block += `## ${t.path.split('/').pop()}\n\n`;
-      if (t.content_type === 'application/json') block += `\`\`\`json\n${t.content}\n\`\`\`\n`;
-      else if (t.content_type === 'text/plain') block += `\`\`\`text\n${t.content}\n\`\`\`\n`;
-      else block += `${t.content}${t.content.endsWith('\n') ? '' : '\n'}`;
+      if (t.content_type === 'application/json') block += `\`\`\`json\n${body}\n\`\`\`\n`;
+      else if (t.content_type === 'text/plain') block += `\`\`\`text\n${body}\n\`\`\`\n`;
+      else block += `${body}${body.endsWith('\n') ? '' : '\n'}`;
       if (size + Buffer.byteLength(block) > MAX_ASSEMBLE_BYTES) {
         truncated = true;
         break;

@@ -28,6 +28,7 @@ Your client may also have its own memory (built-in memory, past-conversation sea
 ## Organize
 
 - `<project>/decisions`, `<project>/status`, `<project>/notes` for each project.
+- Give decisions, tasks, documents and people a type and a status with `meta` on `memory_write` (`{"type": "task", "status": "doing", "owner": "Tom", "due": "2026-12-15"}`); one topic per decision or task when they need their own status. They are kept from one version to the next, and `memory_list` filters on them (`type`, `status`) to build a task board or a decision register.
 - What you write is visible to everyone with access (teammates, partner organizations): write documents others can rely on.
 - Keep the user's personal preferences apart from shared work, in their own area `me/<user>/preferences` (e.g. `me/alice/preferences`); never put personal details in project topics.
 - Spaces: a path without prefix is in the default space (the one chosen when the user connected Kerno). `@<slug>/<path>` is either another space the user belongs to, or a folder shared by another organization. `memory_list` with `*` lists the other spaces under `spaces` (each with its `@<slug>/` prefix; list one with `@<slug>/*`) and the shared folders under `shared_with_me`. Paths returned from another space keep their `@<slug>/` prefix: reuse them as they are, and save each fact in the space it belongs to.

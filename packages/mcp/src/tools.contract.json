@@ -136,13 +136,55 @@
           "type": "string"
         }
       }
+    },
+    "meta": {
+      "type": ["object", "null"],
+      "description": "Type, status and fields of the topic (null when none were set). Statuses by type: decision proposed|active|superseded|rejected; task todo|doing|blocked|done|cancelled; document draft|active|archived|superseded; person active|archived; note active|archived|superseded.",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["note", "decision", "task", "document", "person"]
+        },
+        "status": {
+          "type": "string"
+        },
+        "owner": {
+          "type": "string"
+        },
+        "due": {
+          "type": "string",
+          "format": "date"
+        },
+        "decided_at": {
+          "type": "string",
+          "format": "date"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "supersedes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "superseded_by": {
+          "type": "string"
+        },
+        "consolidated_through": {
+          "type": "string"
+        }
+      }
     }
   },
   "tools": [
     {
       "name": "memory_write",
       "title": "Write topic state (compare-and-swap)",
-      "description": "Save to Kerno, the shared, versioned knowledge base the user's team and partner organizations work from: atomically replace the current state of a topic, a living document such as a decision, a spec, project status or a convention. What you write is visible to everyone with access to the topic. Pass expected_version (from memory_read) to avoid overwriting someone else's change: if it no longer matches, nothing is written and VERSION_CONFLICT is returned with the current version (and content if you can read it). expected_version=0 means 'create only'. If the topic is claimed by someone else, pass their claim_token or the write fails with CLAIMED.",
+      "description": "Save to Kerno, the shared, versioned knowledge base the user's team and partner organizations work from: atomically replace the current state of a topic, a living document such as a decision, a spec, project status or a convention. What you write is visible to everyone with access to the topic. Pass expected_version (from memory_read) to avoid overwriting someone else's change: if it no longer matches, nothing is written and VERSION_CONFLICT is returned with the current version (and content if you can read it). expected_version=0 means 'create only'. If the topic is claimed by someone else, pass their claim_token or the write fails with CLAIMED. Pass meta to give the topic a type and a status (decision, task, document, person, note): they are kept from one version to the next.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -180,6 +222,45 @@
             "type": "boolean",
             "default": false,
             "description": "Admins only: write even though someone else holds the claim."
+          },
+          "meta": {
+            "type": "object",
+            "description": "Optional type, status and fields of the topic, so that agents can build reliable views (task board, decision register). Kerno keeps them apart from content and returns them as meta. Omit to keep those of the current version; set a field to null to remove it. type: note (default), decision, task, document, person. status must fit the type (decision proposed|active|superseded|rejected, default active; task todo|doing|blocked|done|cancelled, default todo; document draft|active|archived|superseded; person active|archived; note active|archived|superseded). Not for application/json content.",
+            "properties": {
+              "type": {
+                "type": ["string", "null"],
+                "enum": ["note", "decision", "task", "document", "person", null]
+              },
+              "status": {
+                "type": ["string", "null"],
+                "maxLength": 20
+              },
+              "owner": {
+                "type": ["string", "null"],
+                "maxLength": 200,
+                "description": "Who is responsible (a name or role, no contact details)."
+              },
+              "due": {
+                "type": ["string", "null"],
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                "description": "Due date of a task, YYYY-MM-DD."
+              },
+              "decided_at": {
+                "type": ["string", "null"],
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                "description": "Date a decision was taken, YYYY-MM-DD."
+              },
+              "tags": {
+                "type": ["array", "null"],
+                "maxItems": 20,
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 50
+                }
+              }
+            },
+            "additionalProperties": false
           }
         },
         "required": ["topic", "content"],
@@ -206,6 +287,9 @@
           "expires_at": {
             "type": ["string", "null"],
             "format": "date-time"
+          },
+          "meta": {
+            "$ref": "#/$defs/meta"
           }
         }
       },
@@ -338,6 +422,9 @@
           "history_next_before": {
             "type": ["string", "null"],
             "description": "Pass as history_before to read older log entries; null when there are none."
+          },
+          "meta": {
+            "$ref": "#/$defs/meta"
           }
         }
       },
@@ -497,7 +584,7 @@
     {
       "name": "memory_list",
       "title": "List topics",
-      "description": "See what is in Kerno, the shared knowledge base of the user's team and partner organizations: list topics you can access under a pattern ('project-x/*', '@partner/shared/*', '*'), each with a one-line summary (first line of its content), version, date and last author. Paths without prefix are in the default space. With no prefix or '*', also returns the namespaces other organizations share with you (shared_with_me) and, for a connector, the other spaces the user belongs to (spaces): list one with '@<slug>/*' and address its topics as '@<slug>/<path>'. To find topics by what they contain, use memory_search.",
+      "description": "See what is in Kerno, the shared knowledge base of the user's team and partner organizations: list topics you can access under a pattern ('project-x/*', '@partner/shared/*', '*'), each with a one-line summary (first line of its content), its type and status (meta), version, date and last author. Filter with type and status to build a task board or a decision register. Paths without prefix are in the default space. With no prefix or '*', also returns the namespaces other organizations share with you (shared_with_me) and, for a connector, the other spaces the user belongs to (spaces): list one with '@<slug>/*' and address its topics as '@<slug>/<path>'. To find topics by what they contain, use memory_search.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -515,6 +602,16 @@
             "maximum": 500,
             "default": 100,
             "description": "Maximum number of topics per page (1 to 500, default 100)."
+          },
+          "type": {
+            "type": "string",
+            "enum": ["note", "decision", "task", "document", "person"],
+            "description": "Only topics of this type (topics without a type are notes)."
+          },
+          "status": {
+            "type": "string",
+            "maxLength": 20,
+            "description": "Only topics with this status, e.g. 'todo' or 'active'."
           }
         },
         "additionalProperties": false
@@ -568,6 +665,9 @@
                       "type": "null"
                     }
                   ]
+                },
+                "meta": {
+                  "$ref": "#/$defs/meta"
                 }
               }
             }
@@ -716,6 +816,9 @@
                 },
                 "score": {
                   "type": "number"
+                },
+                "meta": {
+                  "$ref": "#/$defs/meta"
                 }
               }
             }

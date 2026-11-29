@@ -346,6 +346,8 @@ export function createApp(o: AppOptions) {
         ...(q.prefix !== undefined ? { prefix: q.prefix } : {}),
         ...(q.cursor !== undefined ? { cursor: q.cursor } : {}),
         ...(limit !== undefined ? { limit } : {}),
+        ...(q.type !== undefined ? { type: q.type } : {}),
+        ...(q.status !== undefined ? { status: q.status } : {}),
       }),
     );
   });
@@ -476,6 +478,7 @@ export function createApp(o: AppOptions) {
       ...(typeof b.ttl_seconds === 'number' ? { ttl_seconds: b.ttl_seconds } : {}),
       ...(typeof b.claim_token === 'string' ? { claim_token: b.claim_token } : {}),
       ...(b.override_claim === true ? { override_claim: true } : {}),
+      ...(b.meta !== undefined ? { meta: b.meta as Record<string, unknown> } : {}),
     });
     return c.json(r, r.previous_version === 0 ? 201 : 200, { etag: `"v${r.version}"` });
   });

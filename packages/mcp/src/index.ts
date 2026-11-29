@@ -632,7 +632,7 @@ export class McpServer {
         const r = await bus.read(p, a as never);
         const by = r.updated_by ? who(r.updated_by as unknown as Json) : 'n/a';
         const head = r.exists
-          ? `[kerno] ${r.topic} · version ${r.version}${r.current_version !== undefined && r.current_version !== r.version ? ` (earlier version; current is ${r.current_version})` : ''} · ${r.content_type} · updated ${r.updated_at} by ${by}${r.claim ? ` · claimed until ${r.claim.expires_at}` : ''}`
+          ? `[kerno] ${r.topic}${r.meta?.type ? ` · ${r.meta.type}${r.meta.status ? ` (${r.meta.status})` : ''}` : ''} · version ${r.version}${r.current_version !== undefined && r.current_version !== r.version ? ` (earlier version; current is ${r.current_version})` : ''} · ${r.content_type} · updated ${r.updated_at} by ${by}${r.claim ? ` · claimed until ${r.claim.expires_at}` : ''}`
           : `[kerno] ${r.topic} · no state (log only) · ${r.history.length} history entries`;
         const hist =
           !r.exists && r.history.length
