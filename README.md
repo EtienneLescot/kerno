@@ -25,8 +25,8 @@ plus billing and hosting that are specific to that instance.
 
 ## Features
 
-- **16 MCP tools** (`memory_list`, `memory_read`, `memory_write`, `memory_append`, `memory_search`,
-  `memory_assemble`, `memory_history`, `memory_diff`, `memory_claim`/`memory_release`,
+- **18 MCP tools** (`memory_list`, `memory_read`, `memory_write`, `memory_append`, `memory_search`,
+  `memory_assemble`, `memory_history`, `memory_diff`, `memory_restore`, `memory_review`, `memory_claim`/`memory_release`,
   `memory_delete`, `memory_export` and four sharing tools) with a published contract
   (`packages/mcp/src/tools.contract.json`) and server-side skills served to clients.
 - **Versioned documents**: optimistic concurrency (`expected_version`), full history, diffs, claims

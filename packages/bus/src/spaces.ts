@@ -56,13 +56,21 @@ export async function routeSpace(
       'INVALID_ARGUMENT',
       `'${v}': folders shared with another space are not reachable from this connector; use '@<org>/…' from the default space`,
     );
-  if (space.default) return { principal: p, args: { ...args, [field]: rest }, prefix: null };
+  // Les topics remplacés (supersedes) vivent dans le même espace que le topic écrit.
+  const sup = Array.isArray(args.supersedes)
+    ? {
+        supersedes: (args.supersedes as unknown[]).map((x) =>
+          typeof x === 'string' && x.startsWith(`@${slug}/`) ? x.slice(slug.length + 2) : x,
+        ),
+      }
+    : {};
+  if (space.default) return { principal: p, args: { ...args, ...sup, [field]: rest }, prefix: null };
   const q = auth.spacePrincipal
     ? await auth.spacePrincipal(p, slug)
     : await auth.principalByKeyId(space.keyId);
   // Clé révoquée ou espace quitté : la référence garde son sens ordinaire (partage, introuvable).
   if (!q) return same;
-  return { principal: q, args: { ...args, [field]: rest }, prefix: `@${slug}/` };
+  return { principal: q, args: { ...args, ...sup, [field]: rest }, prefix: `@${slug}/` };
 }
 
 const relative = (v: unknown): v is string => typeof v === 'string' && !v.startsWith('@');
@@ -73,9 +81,13 @@ export function prefixResult<T>(r: T, prefix: string): T {
   const o = r as Json;
   if (relative(o.topic)) o.topic = prefix + o.topic;
   if (relative(o.prefix)) o.prefix = prefix + o.prefix;
-  for (const k of ['items', 'results', 'topics'])
+  for (const k of ['items', 'results', 'topics', 'superseded'])
     if (Array.isArray(o[k]))
       for (const x of o[k] as Json[]) if (relative(x.topic)) x.topic = prefix + x.topic;
+  if (Array.isArray(o.tasks))
+    for (const x of o.tasks as Json[])
+      if (Array.isArray(x.topics))
+        x.topics = (x.topics as unknown[]).map((t) => (relative(t) ? prefix + t : t));
   if (typeof o.markdown === 'string')
     o.markdown = o.markdown
       .replace(/<!-- kerno:topic path="(?!@)/g, `<!-- kerno:topic path="${prefix}`)
@@ -97,6 +109,8 @@ const PREFIXED = new Set([
   'search',
   'history',
   'diff',
+  'restore',
+  'review',
 ]);
 
 /** BusService dont les résultats d'outils sont repréfixés '@slug/' (espace secondaire). */

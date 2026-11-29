@@ -136,7 +136,7 @@ function rawPath(c: Context<Env>): string {
 /** Décode une fois le chemin `{topic}` depuis l'URL brute (après /v1/topics/). */
 function topicFromUrl(
   c: Context<Env>,
-  suffix: '' | '/events' | '/claim',
+  suffix: '' | '/events' | '/claim' | '/restore',
   base: '/v1/topics/' | '/v1/history/' | '/v1/diff/' = '/v1/topics/',
 ): string {
   const raw = rawPath(c).slice(base.length);
@@ -348,6 +348,7 @@ export function createApp(o: AppOptions) {
         ...(limit !== undefined ? { limit } : {}),
         ...(q.type !== undefined ? { type: q.type } : {}),
         ...(q.status !== undefined ? { status: q.status } : {}),
+        ...(q.include_superseded === 'true' ? { include_superseded: true } : {}),
       }),
     );
   });
@@ -366,6 +367,18 @@ export function createApp(o: AppOptions) {
         ...(idem ? { idempotency_key: idem } : {}),
       });
       return c.json(r, r.replayed ? 200 : 201);
+    }
+    if (rawPath(c).endsWith('/restore')) {
+      const b = await jsonBody(c);
+      if (typeof b.version !== 'number') throw new KernoError('INVALID_ARGUMENT', 'version is required');
+      return c.json(
+        await bus.restore(p, {
+          topic: topicFromUrl(c, '/restore'),
+          version: b.version,
+          ...(typeof b.expected_version === 'number' ? { expected_version: b.expected_version } : {}),
+          ...(typeof b.claim_token === 'string' ? { claim_token: b.claim_token } : {}),
+        }),
+      );
     }
     if (rawPath(c).endsWith('/claim')) {
       const b = await jsonBody(c);
@@ -407,6 +420,12 @@ export function createApp(o: AppOptions) {
       ...(q.include_log !== undefined ? { include_log: q.include_log === 'true' } : {}),
     });
     return c.json(r, 200, { etag: `"v${r.current_version ?? r.version}"` });
+  });
+
+  // Ménage sans IA (memory_review).
+  v1.get('/review', async (c) => {
+    const q = c.req.query();
+    return c.json(await bus.review(c.get('principal'), { ...(q.prefix ? { prefix: q.prefix } : {}) }));
   });
 
   // Recherche dans le contenu (memory_search).
@@ -481,6 +500,7 @@ export function createApp(o: AppOptions) {
       ...(b.override_claim === true ? { override_claim: true } : {}),
       ...(b.meta !== undefined ? { meta: b.meta as Record<string, unknown> } : {}),
       ...(typeof b.consolidated_through === 'string' ? { consolidated_through: b.consolidated_through } : {}),
+      ...(Array.isArray(b.supersedes) ? { supersedes: b.supersedes as string[] } : {}),
     });
     return c.json(r, r.previous_version === 0 ? 201 : 200, { etag: `"v${r.version}"` });
   });

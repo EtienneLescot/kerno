@@ -13,17 +13,20 @@ import {
 } from '@kerno/core';
 import type { Redis } from 'iovalkey';
 import type { Authorizer, Principal, Resolution, Scope } from './auth.ts';
-import { unifiedDiff } from './diff.ts';
+import { diffLines, splitLines, unifiedDiff } from './diff.ts';
 import { EXP_ORGS, OrgKeys } from './keys.ts';
 import {
+  inForce,
   joinMeta,
   mergeMeta,
   normalizeMeta,
+  STATUSES,
   splitMeta,
   supportsMeta,
   TOPIC_TYPES,
   type TopicMeta,
 } from './meta.ts';
+import { type ReviewTask, type ReviewTopic, reviewTasks } from './review.ts';
 import {
   type ActorInfo,
   type RevisionRow,
@@ -142,6 +145,8 @@ export interface ReadResult {
   /** Nombre d'entrées à consolider (au plus PENDING_SCAN ; pending_more si davantage). */
   pending_count: number;
   pending_more: boolean;
+  /** Présent quand le topic n'est plus en vigueur : suivre superseded_by pour la référence actuelle. */
+  out_of_force?: OutOfForceNotice;
   /** Présent quand une version antérieure a été demandée (memory_read version=N). */
   current_version?: number;
   /** Entrées plus anciennes disponibles : à passer en history_before (journal complet sur la rétention). */
@@ -174,6 +179,8 @@ export interface TopicFlag {
   message: string;
 }
 
+/** Topics examinés au plus par memory_review. */
+export const REVIEW_MAX = 500;
 /** Entrées du journal examinées pour compter celles à consolider (au-delà : « pending_more »). */
 export const PENDING_SCAN = 200;
 /** Entrées à consolider renvoyées par memory_read (les plus anciennes d'abord). */
@@ -199,6 +206,49 @@ export interface WriteInput {
    * présentes) : les entrées jusqu'à elle ne sont plus servies comme « à consolider ».
    */
   consolidated_through?: string;
+  /** Topics que celui-ci remplace : marqués superseded (superseded_by = ce topic) dans la foulée. */
+  supersedes?: string[];
+  /** Écriture d'un agent (MCP) : les gros changements exigent confirmed_by_user (seuil de confirmation). */
+  guard?: boolean;
+  confirmed_by_user?: boolean;
+  /** Interne (restauration) : les métadonnées sont exactement celles du contenu, sans reprise. */
+  exact_meta?: boolean;
+}
+
+export interface SupersededRef {
+  topic: string;
+  version: number;
+  status: string;
+}
+
+export interface WriteResult {
+  topic: string;
+  version: number;
+  previous_version: number;
+  updated_at: string;
+  expires_at: string | null;
+  meta: TopicMeta | null;
+  /** Topics marqués remplacés par cette écriture (supersedes). */
+  superseded?: SupersededRef[];
+}
+
+/** Seuil de confirmation : au-delà, un agent doit avoir l'accord explicite de l'utilisateur. */
+export const CONFIRM = {
+  /** Réécriture qui retire plus de cette part des lignes d'un topic… */
+  shrinkRatio: 0.5,
+  /** …d'au moins ce nombre de lignes. */
+  shrinkMinLines: 40,
+  /** Nombre de topics remplacés en un seul appel. */
+  supersedeMax: 3,
+} as const;
+const SUPERSEDE_LIMIT = 20;
+
+/** Le topic lu n'est plus en vigueur : remplacé, archivé, rejeté ou annulé. */
+export interface OutOfForceNotice {
+  status: string;
+  superseded_by: string | null;
+  successor_summary: string | null;
+  message: string;
 }
 
 export interface ListItem {
@@ -768,7 +818,7 @@ export class BusService {
 
   // ---------------------------------------------------------------- opérations
 
-  async write(p: Principal, i: WriteInput) {
+  async write(p: Principal, i: WriteInput): Promise<WriteResult> {
     const wbits = i.override_claim ? [Perm.write, Perm.admin] : [Perm.write];
     const res = await this.recheck(p, i.topic, ...wbits);
     const again = () => this.recheck(p, i.topic, ...wbits);
@@ -786,8 +836,21 @@ export class BusService {
     }
     await this.ownerWritable(res);
     const k = new OrgKeys(res.ownerOrgId);
+    const olds = await this.checkSupersedes(p, i);
     const ctu = await this.consolidationMark(k, res.path, i.consolidated_through);
-    const { content, meta } = await this.withMeta(k, res.path, i.content, ct, i.meta, ctu);
+    const [prevRaw, prevCt] = await this.redis.hmget(k.t(res.path), 'c', 'ct');
+    const { content, meta } = await this.withMeta(
+      i.content,
+      ct,
+      i.meta,
+      ctu,
+      olds,
+      prevRaw ?? null,
+      prevCt ?? null,
+      i.exact_meta,
+    );
+    if (i.guard && !i.confirmed_by_user)
+      this.checkShrink(i.topic, prevRaw ?? null, prevCt ?? null, content, ct);
     const cfg = await this.cfgOf(res.ownerOrgId);
     const ttlS = i.ttl_seconds ?? (cfg.dttl ? Number(cfg.dttl) : 0);
     const metered = await this.admit(p, 'w', 1, res.billedTo === 'self', again);
@@ -867,7 +930,74 @@ export class BusService {
       updated_at: iso(r[3] as string)!,
       expires_at: iso(ex),
       meta,
+      ...(olds.length
+        ? { superseded: await Promise.all(olds.map((o) => this.markSuperseded(p, o, i.topic))) }
+        : {}),
     };
+  }
+
+  /** Valide `supersedes` avant toute écriture : topics existants, modifiables, en texte. */
+  private async checkSupersedes(p: Principal, i: WriteInput): Promise<string[]> {
+    const list = [...new Set(i.supersedes ?? [])];
+    if (!list.length) return [];
+    if (list.length > SUPERSEDE_LIMIT)
+      throw new KernoError('INVALID_ARGUMENT', `supersedes takes at most ${SUPERSEDE_LIMIT} topics`);
+    if (list.includes(i.topic)) throw new KernoError('INVALID_ARGUMENT', 'a topic cannot supersede itself');
+    if (i.guard && !i.confirmed_by_user && list.length > CONFIRM.supersedeMax)
+      throw new KernoError(
+        'CONFIRMATION_REQUIRED',
+        `superseding ${list.length} topics at once needs the user's explicit agreement: list them to the user, then retry with confirmed_by_user: true (or supersede them one by one)`,
+        { reason: 'supersede_many', topics: list },
+      );
+    for (const t of list) {
+      const r = await this.recheck(p, t, Perm.write);
+      const [v, ct] = await this.redis.hmget(new OrgKeys(r.ownerOrgId).t(r.path), 'v', 'ct');
+      if (!Number(v ?? 0)) throw new KernoError('NOT_FOUND', `topic '${t}' to supersede does not exist`);
+      if (!supportsMeta(ct))
+        throw new KernoError('INVALID_ARGUMENT', `topic '${t}' is JSON and cannot be marked superseded`);
+    }
+    return list;
+  }
+
+  /** Marque un topic remplacé (statut selon son type, superseded_by) en gardant son contenu. */
+  private async markSuperseded(p: Principal, topic: string, by: string): Promise<SupersededRef> {
+    const r = await this.recheck(p, topic, Perm.write);
+    const [c, ct] = await this.redis.hmget(new OrgKeys(r.ownerOrgId).t(r.path), 'c', 'ct');
+    const { meta, body } = splitMeta(c ?? '', ct);
+    const type = meta?.type ?? 'note';
+    const status = STATUSES[type].includes('superseded')
+      ? 'superseded'
+      : type === 'task'
+        ? 'cancelled'
+        : 'archived';
+    const next = mergeMeta(meta, normalizeMeta({ type, status, superseded_by: by }, { reserved: true }));
+    const w = await this.write(p, {
+      topic,
+      content: joinMeta(next, body ?? ''),
+      content_type: ct ?? 'text/markdown',
+    });
+    return { topic, version: w.version, status };
+  }
+
+  /** Seuil de confirmation : réécriture qui retire plus de la moitié d'un gros topic. */
+  private checkShrink(
+    topic: string,
+    prevRaw: string | null,
+    prevCt: string | null,
+    next: string,
+    ct: string,
+  ) {
+    if (prevRaw === null) return;
+    const a = splitLines(splitMeta(prevRaw, prevCt).body ?? '');
+    if (a.length < CONFIRM.shrinkMinLines) return;
+    const b = splitLines(splitMeta(next, ct).body ?? '');
+    const removed = diffLines(a, b).filter((o) => o.t === '-').length;
+    if (removed / a.length > CONFIRM.shrinkRatio)
+      throw new KernoError(
+        'CONFIRMATION_REQUIRED',
+        `this rewrite of '${topic}' removes ${removed} of its ${a.length} lines: tell the user what would be removed and retry with confirmed_by_user: true once they agree, or keep the content and add to it`,
+        { reason: 'large_removal', removed_lines: removed, total_lines: a.length },
+      );
   }
 
   /**
@@ -875,15 +1005,17 @@ export class BusService {
    * courant sont gardées. Le patch `meta` s'applique par-dessus. Lecture interne, non comptée.
    */
   private async withMeta(
-    k: OrgKeys,
-    path: string,
     raw: string,
     ct: string,
     patch: Record<string, unknown> | undefined,
-    consolidatedThrough?: string | null,
+    consolidatedThrough: string | null,
+    supersedes: string[],
+    prevRaw: string | null,
+    prevCt: string | null,
+    exact = false,
   ): Promise<{ content: string; meta: TopicMeta | null }> {
     if (!supportsMeta(ct)) {
-      if (patch !== undefined || consolidatedThrough)
+      if (patch !== undefined || consolidatedThrough || supersedes.length)
         throw new KernoError(
           'INVALID_ARGUMENT',
           'meta and consolidated_through are only supported for text/markdown and text/plain',
@@ -892,18 +1024,46 @@ export class BusService {
     }
     const own = splitMeta(raw, ct);
     let base = own.meta;
-    if (base === null && own.body === raw) {
-      const [c, pct] = await this.redis.hmget(k.t(path), 'c', 'ct');
-      base = splitMeta(c ?? null, pct).meta;
-    }
+    if (base === null && own.body === raw && !exact) base = splitMeta(prevRaw, prevCt).meta;
     let meta = patch === undefined ? base : mergeMeta(base, normalizeMeta(patch));
     if (consolidatedThrough)
       meta = mergeMeta(
         meta,
         normalizeMeta({ consolidated_through: consolidatedThrough }, { reserved: true }),
       );
+    if (supersedes.length)
+      meta = mergeMeta(
+        meta,
+        normalizeMeta(
+          { supersedes: [...new Set([...(meta?.supersedes ?? []), ...supersedes])] },
+          { reserved: true },
+        ),
+      );
     const body = own.body ?? '';
     return { content: joinMeta(meta, body), meta };
+  }
+
+  /** Avertissement d'un topic hors vigueur, avec le résumé de son successeur s'il est lisible. */
+  private async outOfForce(p: Principal, meta: TopicMeta): Promise<OutOfForceNotice> {
+    const by = meta.superseded_by ?? null;
+    let summary: string | null = null;
+    if (by) {
+      try {
+        const r = await this.recheck(p, by, Perm.read);
+        const [c, ct] = await this.redis.hmget(new OrgKeys(r.ownerOrgId).t(r.path), 'c', 'ct');
+        summary = topicSummary(splitMeta(c ?? null, ct).body, ct ?? null);
+      } catch {
+        summary = null; // successeur supprimé ou illisible : le lien reste donné
+      }
+    }
+    return {
+      status: meta.status!,
+      superseded_by: by,
+      successor_summary: summary,
+      message: by
+        ? `This topic is ${meta.status}, replaced by '${by}': answer from '${by}', not from this one.`
+        : `This topic is ${meta.status}: it is no longer in force, do not answer from it.`,
+    };
   }
 
   /** Résout `consolidated_through` ('latest' : dernière entrée du journal présente). */
@@ -976,6 +1136,7 @@ export class BusService {
     cur.pending = pend.items.slice(0, PENDING_SHOWN);
     cur.pending_count = pend.items.length;
     cur.pending_more = pend.more || pend.items.length > PENDING_SHOWN;
+    if (!inForce(cur.meta)) cur.out_of_force = await this.outOfForce(p, cur.meta!);
     await this.labelRefs(p, [
       cur.updated_by,
       cur.claim?.holder,
@@ -1428,10 +1589,30 @@ export class BusService {
 
   async delete(
     p: Principal,
-    i: { topic: string; expected_version?: number; claim_token?: string; override_claim?: boolean },
+    i: {
+      topic: string;
+      expected_version?: number;
+      claim_token?: string;
+      override_claim?: boolean;
+      guard?: boolean;
+      confirmed_by_user?: boolean;
+    },
   ) {
     const dbits = i.override_claim ? [Perm.write, Perm.admin] : [Perm.write];
     const res = await this.recheck(p, i.topic, ...dbits);
+    if (i.guard && !i.confirmed_by_user) {
+      const [v, c, ct] = await this.redis.hmget(new OrgKeys(res.ownerOrgId).t(res.path), 'v', 'c', 'ct');
+      if (Number(v ?? 0) > 0)
+        throw new KernoError(
+          'CONFIRMATION_REQUIRED',
+          `deleting '${i.topic}' removes it for everyone and erases its versions (no undo): prefer memory_write with meta.status 'archived' or supersedes (hidden but reversible); delete only after the user explicitly agrees, with confirmed_by_user: true`,
+          {
+            reason: 'delete',
+            version: Number(v),
+            summary: topicSummary(splitMeta(c ?? null, ct).body, ct ?? null),
+          },
+        );
+    }
     const again = () => this.recheck(p, i.topic, ...dbits);
     await this.admit(p, 'd', 1, false, again);
     const k = new OrgKeys(res.ownerOrgId);
@@ -1460,6 +1641,38 @@ export class BusService {
     }
     if (r[0] !== 'OK') return this.fail(r, { p, metered: null, res, topic: i.topic });
     return { topic: i.topic, deleted_version: Number(r[1]) };
+  }
+
+  /**
+   * Annulation : remet une version conservée comme nouvelle version (contenu et métadonnées, donc
+   * aussi le statut d'avant un remplacement). Un topic supprimé ne se restaure pas : la suppression
+   * efface aussi ses révisions et son journal (droit à l'effacement).
+   */
+  async restore(
+    p: Principal,
+    i: { topic: string; version: number; expected_version?: number; claim_token?: string },
+  ): Promise<WriteResult & { restored_from: number }> {
+    const res = await this.recheck(p, i.topic, Perm.write);
+    const [cv] = await this.redis.hmget(new OrgKeys(res.ownerOrgId).t(res.path), 'v');
+    if (Number(cv ?? 0) === i.version)
+      throw new KernoError(
+        'INVALID_ARGUMENT',
+        `version ${i.version} of '${i.topic}' is already the current one`,
+      );
+    const rev = await this.revisionsOrFail().get(res.ownerOrgId, res.path, i.version);
+    if (!rev)
+      throw new KernoError('NOT_FOUND', `version ${i.version} of '${i.topic}' is not retained`, {
+        current_version: Number(cv ?? 0),
+      });
+    const w = await this.write(p, {
+      topic: i.topic,
+      content: rev.content,
+      content_type: rev.content_type,
+      exact_meta: true,
+      ...(i.expected_version !== undefined ? { expected_version: i.expected_version } : {}),
+      ...(i.claim_token ? { claim_token: i.claim_token } : {}),
+    });
+    return { ...w, restored_from: i.version };
   }
 
   /** Historique paginé (REST `GET /v1/topics/{topic}/events`), du plus récent au plus ancien. */
@@ -1563,7 +1776,14 @@ export class BusService {
 
   async list(
     p: Principal,
-    i: { prefix?: string; cursor?: string; limit?: number; type?: string; status?: string },
+    i: {
+      prefix?: string;
+      cursor?: string;
+      limit?: number;
+      type?: string;
+      status?: string;
+      include_superseded?: boolean;
+    },
   ) {
     const prefix = i.prefix ?? '*';
     const limit = Math.min(Math.max(i.limit ?? 100, 1), 500);
@@ -1605,6 +1825,8 @@ export class BusService {
         const sm = splitMeta(m.content, m.content_type);
         if (i.type !== undefined && (sm.meta?.type ?? 'note') !== i.type) continue;
         if (i.status !== undefined && sm.meta?.status !== i.status) continue;
+        // Référence en vigueur seulement : remplacé, archivé, rejeté, annulé restent cachés par défaut.
+        if (i.status === undefined && !i.include_superseded && !inForce(sm.meta)) continue;
         const pend = await this.pendingRaw(
           new OrgKeys(scope.ownerOrgId),
           m.path,
@@ -1634,6 +1856,7 @@ export class BusService {
       next_cursor: string | null;
       shared_with_me?: unknown;
       spaces?: ReturnType<typeof spaceListing>;
+      housekeeping?: { topics_with_pending: number; pending_entries: number; hint: string };
     } = {
       items,
       next_cursor: next,
@@ -1641,6 +1864,14 @@ export class BusService {
     // '*' est le motif que les consignes MCP font utiliser pour « tout voir » : les partages reçus
     // y figurent aussi, sinon l'agent ne les découvre jamais.
     if (i.prefix === undefined || i.prefix === '*') {
+      // Le prochain agent voit qu'il y a du rangement à faire, sans qu'on le lui demande.
+      const withPending = items.filter((x) => x.pending_entries > 0);
+      if (withPending.length)
+        out.housekeeping = {
+          topics_with_pending: withPending.length,
+          pending_entries: withPending.reduce((n, x) => n + x.pending_entries, 0),
+          hint: 'Some topics have log entries not yet folded into their state. After answering the user, consolidate them (kerno-consolidate skill); memory_review lists duplicates and conflicts too.',
+        };
       out.shared_with_me = (await this.auth.sharedWithMe(p)).map((s) => ({
         org: s.org,
         patterns: s.patterns.map((x) => ({ pattern: x.pattern, permissions: perms.toNames(x.permissions) })),
@@ -1656,7 +1887,10 @@ export class BusService {
    * mots exacts, accents ignorés, chemin pondéré). Chaque résultat est revérifié contre les droits de
    * l'appelant. Compte une opération de lecture, comme memory_list.
    */
-  async search(p: Principal, i: { query: string; prefix?: string; limit?: number }) {
+  async search(
+    p: Principal,
+    i: { query: string; prefix?: string; limit?: number; include_superseded?: boolean },
+  ) {
     if (!this.searcher)
       throw new KernoError('UNAVAILABLE', 'search is not available on this server', {}, 1000);
     const query = (i.query ?? '').trim();
@@ -1692,6 +1926,7 @@ export class BusService {
         const r = await this.auth.resolve(p, ref, Perm.read);
         if (!perms.has(r.perms, 'read')) continue;
         const sm = splitMeta(h.content, h.content_type);
+        if (!i.include_superseded && !inForce(sm.meta)) continue;
         results.push({
           topic: ref,
           version: h.version,
@@ -1765,7 +2000,13 @@ export class BusService {
 
   async assemble(
     p: Principal,
-    i: { prefix: string; include_metadata?: boolean; headings?: boolean; max_topics?: number },
+    i: {
+      prefix: string;
+      include_metadata?: boolean;
+      headings?: boolean;
+      max_topics?: number;
+      include_superseded?: boolean;
+    },
   ) {
     const max = Math.min(Math.max(i.max_topics ?? 100, 1), 200);
     const meta = i.include_metadata ?? true;
@@ -1781,8 +2022,9 @@ export class BusService {
         truncated = true;
         break;
       }
-      let block = '';
       const sm = splitMeta(t.content, t.content_type);
+      if (!i.include_superseded && !inForce(sm.meta)) continue;
+      let block = '';
       const body = sm.body ?? '';
       const attrs = sm.meta
         ? `${sm.meta.type ? ` type="${sm.meta.type}"` : ''}${sm.meta.status ? ` status="${sm.meta.status}"` : ''}`
@@ -1808,6 +2050,57 @@ export class BusService {
       ? `<!-- kerno:assemble prefix="${i.prefix}" org="${org}" generated_at="${this.now().toISOString()}" topics="${topics.length}" -->\n\n`
       : '';
     return { markdown: header + parts.join('\n'), topics, truncated };
+  }
+
+  /**
+   * Ménage sans IA (memory_review) : tâches de rangement d'un motif (journaux à consolider, doublons,
+   * décisions qui se recouvrent, tâches en retard, topics anciens, liens cassés), au plus 500 topics.
+   * Compte comme une liste, plus une lecture par tranche de 100 topics examinés.
+   */
+  async review(p: Principal, i: { prefix?: string }) {
+    const prefix = i.prefix ?? '*';
+    const scope = await this.freshScope(p, prefix);
+    await this.admitScope(p, scope, 1);
+    const k = new OrgKeys(scope.ownerOrgId);
+    const topics: ReviewTopic[] = [];
+    let truncated = false;
+    if (scope.patterns.length)
+      for await (const t of this.readable(p, scope)) {
+        if (topics.length >= REVIEW_MAX) {
+          truncated = true;
+          break;
+        }
+        const sm = splitMeta(t.content, t.content_type);
+        const pend =
+          t.content_type === 'application/json'
+            ? null
+            : await this.pendingRaw(k, t.path, sm.meta?.consolidated_through);
+        topics.push({
+          topic: t.ref,
+          summary: topicSummary(sm.body, t.content_type),
+          body: t.content_type === 'application/json' ? '' : (sm.body ?? ''),
+          meta: sm.meta,
+          updated_at: t.version > 0 ? t.updated_at : null,
+          pending_entries: pend?.raw.length ?? 0,
+        });
+      }
+    const extra = Math.floor(topics.length / 100);
+    if (extra > 0) await this.meterExtra(scope.billedTo === 'owner' ? scope.ownerOrgId : p.orgId, extra);
+    const known = new Set(topics.map((t) => t.topic));
+    const links = new Map<string, boolean>();
+    for (const t of topics) {
+      const by = t.meta?.superseded_by;
+      if (!by || known.has(by) || links.has(by) || by.startsWith('@')) continue;
+      links.set(by, Number((await this.redis.hget(k.t(by), 'v')) ?? 0) > 0);
+    }
+    const tasks: ReviewTask[] = reviewTasks(
+      topics,
+      this.now(),
+      (x) => known.has(x) || links.get(x) !== false,
+    );
+    const counts: Record<string, number> = {};
+    for (const t of tasks) counts[t.kind] = (counts[t.kind] ?? 0) + 1;
+    return { prefix, topics_checked: topics.length, truncated, counts, tasks };
   }
 
   async me(p: Principal) {

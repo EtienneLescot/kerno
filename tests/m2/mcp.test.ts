@@ -22,7 +22,7 @@ afterAll(async () => {
 });
 
 describe('MCP contract (M2-CA-10)', () => {
-  it('tools/list equals tools.contract.json with $defs inlined and the §4.2.2 error branch (16 tools)', async () => {
+  it('tools/list equals tools.contract.json with $defs inlined and the §4.2.2 error branch (18 tools)', async () => {
     const r = await rpc(app.base, key, { jsonrpc: '2.0', id: 1, method: 'tools/list' });
     expect(r.status).toBe(200);
     expect(r.json.result.tools).toEqual(CONTRACT.tools.map((t) => withErrorBranch(inlineRefs(t))));
@@ -41,6 +41,8 @@ describe('MCP contract (M2-CA-10)', () => {
       'memory_assemble',
       'memory_history',
       'memory_diff',
+      'memory_restore',
+      'memory_review',
       'memory_delete',
       'memory_export',
       'memory_share',
@@ -258,7 +260,7 @@ describe('official SDK conformance (M2-CA-11, TypeScript)', () => {
     await client.connect(transport as never);
     expect(client.getServerVersion()?.name).toBe('kerno');
     const { tools } = await client.listTools();
-    expect(tools).toHaveLength(16);
+    expect(tools).toHaveLength(18);
     const ok = async (name: string, args: Record<string, unknown>) => {
       const r = await client.callTool({ name, arguments: args });
       expect(r.isError, `${name}: ${JSON.stringify(r.content)}`).toBe(false);
@@ -301,8 +303,9 @@ describe('official SDK conformance (M2-CA-11, TypeScript)', () => {
     const x = await ok('memory_export', { prefix: 'sdk/*' });
     expect(x.download_url).toMatch(/\/v1\/export\/download\//);
     await err('memory_export', { format: 'tar' }, 'INVALID_ARGUMENT');
-    await ok('memory_delete', { topic: 'sdk/a' });
-    await err('memory_delete', { topic: 'sdk/a' }, 'NOT_FOUND');
+    await err('memory_delete', { topic: 'sdk/a' }, 'CONFIRMATION_REQUIRED');
+    await ok('memory_delete', { topic: 'sdk/a', confirmed_by_user: true });
+    await err('memory_delete', { topic: 'sdk/a', confirmed_by_user: true }, 'NOT_FOUND');
     // Partages : sans control plane, UNAVAILABLE (succès couverts par tests/m3/agent-shares.test.ts).
     await err('memory_share', { path: 'sdk', email: 'a@b.test' }, 'INVALID_ARGUMENT');
     await err('memory_share', { path: 'sdk', email: 'a@b.test', confirmed_by_user: true }, 'UNAVAILABLE');

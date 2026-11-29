@@ -11,6 +11,8 @@ export const ERRORS = {
   ALREADY_EXISTS: { http: 409, retryable: false },
   NOT_CLAIMED: { http: 409, retryable: false },
   PAYLOAD_TOO_LARGE: { http: 413, retryable: false },
+  /** Gros changement fait par un agent (suppression, réécriture massive) : accord explicite requis. */
+  CONFIRMATION_REQUIRED: { http: 428, retryable: false },
   CLAIMED: { http: 423, retryable: true },
   RATE_LIMITED: { http: 429, retryable: true },
   QUOTA_EXCEEDED: { http: 507, retryable: false },

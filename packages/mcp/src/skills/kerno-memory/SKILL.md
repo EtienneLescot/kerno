@@ -21,6 +21,7 @@ Kerno is the headless workspace the user installed: the shared, versioned data o
 - Start every topic with a one-line summary: it is what lists and searches show.
 - Keep what matters in the state: fold decisions and conclusions into `memory_write`; the log is for chronology.
 - Answer from the state (`content`, `meta`), never from raw log entries. `memory_read` lists entries not yet folded into the state under `pending`: they are raw notes, not facts. Fold what still holds into the state (the latest explicit statement wins) and pass `consolidated_through: "latest"` to `memory_write`, without asking the user; then say in one line what changed. The raw log stays available for undo (`include_log`).
+- When the user changes their mind, replace, don't pile up: rewrite the state, or write the new topic with `supersedes: [old topic]`. Replaced and archived topics are hidden from lists and searches; reading one returns `out_of_force` with the topic in force. The `kerno-consolidate` skill has the full method, including the few large changes that need the user's yes (`CONFIRMATION_REQUIRED`).
 
 ## Kerno and your other memory
 
@@ -41,7 +42,7 @@ When the user asks to share a folder or topic ("share the Peugeot folder with To
 
 ## Show
 
-When the user wants to see, check or correct what is in Kerno, follow the `kerno-show` skill; to clean up or audit memory, the `kerno-review` skill. Edits, restores and deletions always go through the user first, with `expected_version`.
+When the user wants to see, check or correct what is in Kerno, follow the `kerno-show` skill; to clean up or audit memory, the `kerno-review` skill. When the user asks, `memory_restore` puts back an earlier version. Deleting is permanent and always needs the user's explicit yes; to retire a topic, archive or supersede it instead.
 
 ## Never
 

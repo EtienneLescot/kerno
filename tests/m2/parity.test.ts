@@ -21,7 +21,9 @@ const sub = (a: Record<string, any>) =>
   JSON.parse(JSON.stringify(a).replace('"$TOKEN"', JSON.stringify(ctx.token)));
 
 async function viaMcp(key: string, s: Step): Promise<Out> {
-  const r = await callTool(app.base, key, s.tool, sub(s.args));
+  // Le seuil de confirmation ne vaut que pour les agents (MCP) : le scénario l'a déjà accordé.
+  const args = s.tool === 'memory_delete' ? { ...sub(s.args), confirmed_by_user: true } : sub(s.args);
+  const r = await callTool(app.base, key, s.tool, args);
   return r.isError
     ? { code: r.structuredContent.error.code, body: r.structuredContent.error.details ?? {} }
     : { code: 'OK', body: r.structuredContent };

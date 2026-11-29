@@ -52,7 +52,12 @@ afterAll(async () => {
 
 describe('skills servies par le serveur MCP', () => {
   it('trois skills, frontmatter valide, ne citant que des outils du contrat', () => {
-    expect(SKILLS.map((s) => s.name)).toEqual(['kerno-memory', 'kerno-show', 'kerno-review']);
+    expect(SKILLS.map((s) => s.name)).toEqual([
+      'kerno-memory',
+      'kerno-show',
+      'kerno-review',
+      'kerno-consolidate',
+    ]);
     const tools = new Set(CONTRACT.tools.map((t) => t.name as string));
     for (const s of SKILLS) {
       expect(s.uri).toBe(`skill://${s.name}/SKILL.md`);
@@ -88,7 +93,7 @@ describe('skills servies par le serveur MCP', () => {
     expect(resultType).toBe('complete');
     expect(ttlMs).toBeGreaterThan(0);
     expect(cacheScope).toBe('public');
-    expect(skills).toHaveLength(3);
+    expect(skills).toHaveLength(4);
     for (const s of skills) {
       expect(s.uri.split('/').at(-2)).toBe(s.frontmatter.name);
       expect(s.resources).toHaveLength(1);
@@ -246,7 +251,7 @@ describe('protocole 2026-07-28 (sans état)', () => {
     });
     expect(missing.json.error.code).toBe(-32002);
     const list = await rpc(app.base, key, { jsonrpc: '2.0', id: 4, method: 'skills/list' });
-    expect(list.json.result.skills).toHaveLength(3);
+    expect(list.json.result.skills).toHaveLength(4);
   });
 
   it('décodage de la sentinelle base64 de Mcp-Name', () => {

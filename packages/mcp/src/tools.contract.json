@@ -184,7 +184,7 @@
     {
       "name": "memory_write",
       "title": "Write topic state (compare-and-swap)",
-      "description": "Save to Kerno, the shared, versioned knowledge base the user's team and partner organizations work from: atomically replace the current state of a topic, a living document such as a decision, a spec, project status or a convention. What you write is visible to everyone with access to the topic. Pass expected_version (from memory_read) to avoid overwriting someone else's change: if it no longer matches, nothing is written and VERSION_CONFLICT is returned with the current version (and content if you can read it). expected_version=0 means 'create only'. If the topic is claimed by someone else, pass their claim_token or the write fails with CLAIMED. Pass meta to give the topic a type and a status (decision, task, document, person, note): they are kept from one version to the next. To consolidate a log (memory_append entries listed under pending by memory_read), rewrite the state with what still holds and pass consolidated_through.",
+      "description": "Save to Kerno, the shared, versioned knowledge base the user's team and partner organizations work from: atomically replace the current state of a topic, a living document such as a decision, a spec, project status or a convention. What you write is visible to everyone with access to the topic. Pass expected_version (from memory_read) to avoid overwriting someone else's change: if it no longer matches, nothing is written and VERSION_CONFLICT is returned with the current version (and content if you can read it). expected_version=0 means 'create only'. If the topic is claimed by someone else, pass their claim_token or the write fails with CLAIMED. Pass meta to give the topic a type and a status (decision, task, document, person, note): they are kept from one version to the next. To consolidate a log (memory_append entries listed under pending by memory_read), rewrite the state with what still holds and pass consolidated_through. Large changes need the user's explicit agreement and return CONFIRMATION_REQUIRED otherwise: a rewrite removing more than half of a topic of 40 lines or more, or superseding more than 3 topics in one call. Everything else (consolidating, merging duplicates, replacing a decision the user changed) needs no confirmation: do it, then say in one line what changed.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -266,6 +266,18 @@
             "type": "string",
             "maxLength": 42,
             "description": "Id of the last log entry (from memory_read pending) you folded into this state, or 'latest' for all entries present. Entries up to it are no longer returned as 'to consolidate'; they stay in the log for undo and audit."
+          },
+          "supersedes": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "$ref": "#/$defs/topic"
+            },
+            "description": "Topics this one replaces (e.g. an earlier decision the user just changed, or a duplicate merged into this topic). Kerno marks them superseded, with superseded_by pointing here: they disappear from lists, searches and assemblies, stay readable with a warning, and can be restored with memory_restore. Prefer this to memory_delete."
+          },
+          "confirmed_by_user": {
+            "type": "boolean",
+            "description": "true only after the user explicitly agreed to this large change (see CONFIRMATION_REQUIRED). Never on your own initiative."
           }
         },
         "required": ["topic", "content"],
@@ -295,6 +307,24 @@
           },
           "meta": {
             "$ref": "#/$defs/meta"
+          },
+          "superseded": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["topic", "version", "status"],
+              "properties": {
+                "topic": {
+                  "type": "string"
+                },
+                "version": {
+                  "type": "integer"
+                },
+                "status": {
+                  "type": "string"
+                }
+              }
+            }
           }
         }
       },
@@ -465,6 +495,24 @@
           },
           "pending_more": {
             "type": "boolean"
+          },
+          "out_of_force": {
+            "type": "object",
+            "description": "Present when the topic is no longer in force: follow superseded_by and answer from it.",
+            "properties": {
+              "status": {
+                "type": "string"
+              },
+              "superseded_by": {
+                "type": ["string", "null"]
+              },
+              "successor_summary": {
+                "type": ["string", "null"]
+              },
+              "message": {
+                "type": "string"
+              }
+            }
           }
         }
       },
@@ -652,6 +700,10 @@
             "type": "string",
             "maxLength": 20,
             "description": "Only topics with this status, e.g. 'todo' or 'active'."
+          },
+          "include_superseded": {
+            "type": "boolean",
+            "description": "Also return topics no longer in force (superseded, archived, rejected, cancelled). Off by default: answer from what is in force."
           }
         },
         "additionalProperties": false
@@ -773,6 +825,21 @@
                 }
               }
             }
+          },
+          "housekeeping": {
+            "type": "object",
+            "description": "Present with '*' when topics have log entries to consolidate: tidy them after answering the user.",
+            "properties": {
+              "topics_with_pending": {
+                "type": "integer"
+              },
+              "pending_entries": {
+                "type": "integer"
+              },
+              "hint": {
+                "type": "string"
+              }
+            }
           }
         }
       },
@@ -807,6 +874,10 @@
             "maximum": 50,
             "default": 10,
             "description": "Maximum number of matching topics to return (1 to 50, default 10)."
+          },
+          "include_superseded": {
+            "type": "boolean",
+            "description": "Also return topics no longer in force (superseded, archived, rejected, cancelled). Off by default: answer from what is in force."
           }
         },
         "required": ["query"],
@@ -902,6 +973,10 @@
             "maximum": 200,
             "default": 100,
             "description": "Maximum number of topics to compile (1 to 200, default 100)."
+          },
+          "include_superseded": {
+            "type": "boolean",
+            "description": "Also return topics no longer in force (superseded, archived, rejected, cancelled). Off by default: answer from what is in force."
           }
         },
         "required": ["prefix"],
@@ -1134,9 +1209,149 @@
       }
     },
     {
+      "name": "memory_restore",
+      "title": "Restore an earlier version (undo)",
+      "description": "Undo a change in Kerno: put back an earlier retained version of a topic (content and meta, so a superseded or archived topic comes back in force) as a new version, within the retention period (memory_history lists the versions). Use it when the user wants to go back, or to undo something you just did; to undo a replacement, restore the replaced topic to its version before it was superseded. A deleted topic cannot be restored: deletion erases its versions and log.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "topic": {
+            "$ref": "#/$defs/topic"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Version to bring back (from memory_history)."
+          },
+          "expected_version": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Version you last read (from memory_read). The write fails with VERSION_CONFLICT if the topic changed since. 0 means create only."
+          },
+          "claim_token": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "Token returned by memory_claim, required when the topic is claimed."
+          }
+        },
+        "required": ["topic", "version"],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": ["topic", "version", "previous_version", "updated_at", "restored_from"],
+        "properties": {
+          "topic": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer"
+          },
+          "previous_version": {
+            "type": "integer"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expires_at": {
+            "type": ["string", "null"],
+            "format": "date-time"
+          },
+          "meta": {
+            "$ref": "#/$defs/meta"
+          },
+          "restored_from": {
+            "type": "integer"
+          }
+        }
+      },
+      "annotations": {
+        "title": "Restore an earlier version (undo)",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "memory_review",
+      "title": "Find what to tidy (duplicates, conflicts, logs to consolidate)",
+      "description": "Check that Kerno stays a single source of truth under a pattern: lists, without any AI on Kerno's side, the topics whose log is not yet consolidated, topics with nearly the same path or wording (duplicates), decisions in force that overlap, overdue tasks, topics unchanged for 90 days and broken 'superseded by' links, each with what to do. Use it when memory_list shows housekeeping, before a cleanup the user asked for, or now and then on a project you work on; then tidy quietly (kerno-consolidate skill), asking the user only for large changes. Checks at most 500 topics.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "prefix": {
+            "$ref": "#/$defs/pattern"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": ["prefix", "topics_checked", "truncated", "counts", "tasks"],
+        "properties": {
+          "prefix": {
+            "type": "string"
+          },
+          "topics_checked": {
+            "type": "integer"
+          },
+          "truncated": {
+            "type": "boolean"
+          },
+          "counts": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer"
+            }
+          },
+          "tasks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["kind", "topics", "detail", "suggestion"],
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "pending_log",
+                    "similar_paths",
+                    "similar_content",
+                    "overlapping_decisions",
+                    "overdue_task",
+                    "stale",
+                    "broken_link"
+                  ]
+                },
+                "topics": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "detail": {
+                  "type": "string"
+                },
+                "suggestion": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "annotations": {
+        "title": "Find what to tidy",
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
       "name": "memory_delete",
       "title": "Delete topic",
-      "description": "Permanently delete a topic's state and history (right to erasure). Supports expected_version and claim_token like memory_write.",
+      "description": "Permanently delete a topic's state and history (right to erasure). Supports expected_version and claim_token like memory_write. Deleting is permanent (its versions and log are erased too, nothing can be restored) and needs the user's explicit agreement (CONFIRMATION_REQUIRED otherwise): to retire a topic, prefer memory_write with meta.status 'archived' or supersedes, which hides it but stays reversible.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1157,6 +1372,10 @@
             "type": "boolean",
             "default": false,
             "description": "Admins only: delete even though someone else holds the claim."
+          },
+          "confirmed_by_user": {
+            "type": "boolean",
+            "description": "true only after the user explicitly agreed to this large change (see CONFIRMATION_REQUIRED). Never on your own initiative."
           }
         },
         "required": ["topic"],

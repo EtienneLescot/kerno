@@ -89,7 +89,7 @@ export const MODE_DEFAULTS: Record<
     history_maxlen: 1000,
     max_claim_seconds: 3600,
     audit_retention_days: 7,
-    revision_retention_days: 7,
+    revision_retention_days: 30, // fenêtre d'annulation de 30 jours pour tous (29/11/2026)
   },
   payg: {
     rps: 200,
