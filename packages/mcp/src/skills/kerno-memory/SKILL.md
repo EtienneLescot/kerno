@@ -20,6 +20,7 @@ Kerno is the headless workspace the user installed: the shared, versioned data o
 - Reuse existing topics (`memory_list` or `memory_search` first) instead of creating near-duplicates.
 - Start every topic with a one-line summary: it is what lists and searches show.
 - Keep what matters in the state: fold decisions and conclusions into `memory_write`; the log is for chronology.
+- Answer from the state (`content`, `meta`), never from raw log entries. `memory_read` lists entries not yet folded into the state under `pending`: they are raw notes, not facts. Fold what still holds into the state (the latest explicit statement wins) and pass `consolidated_through: "latest"` to `memory_write`, without asking the user; then say in one line what changed. The raw log stays available for undo (`include_log`).
 
 ## Kerno and your other memory
 

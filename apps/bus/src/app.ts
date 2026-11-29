@@ -404,6 +404,7 @@ export function createApp(o: AppOptions) {
       ...(limit !== undefined ? { limit } : {}),
       ...(version !== undefined ? { version } : {}),
       ...(q.history_before ? { history_before: q.history_before } : {}),
+      ...(q.include_log !== undefined ? { include_log: q.include_log === 'true' } : {}),
     });
     return c.json(r, 200, { etag: `"v${r.current_version ?? r.version}"` });
   });
@@ -479,6 +480,7 @@ export function createApp(o: AppOptions) {
       ...(typeof b.claim_token === 'string' ? { claim_token: b.claim_token } : {}),
       ...(b.override_claim === true ? { override_claim: true } : {}),
       ...(b.meta !== undefined ? { meta: b.meta as Record<string, unknown> } : {}),
+      ...(typeof b.consolidated_through === 'string' ? { consolidated_through: b.consolidated_through } : {}),
     });
     return c.json(r, r.previous_version === 0 ? 201 : 200, { etag: `"v${r.version}"` });
   });

@@ -145,3 +145,63 @@ describe('memory_write / memory_read avec meta', () => {
     );
   });
 });
+
+describe('journal et référence unique (brique 2)', () => {
+  it('sert à part les entrées à consolider, puis plus du tout une fois consolidées', async () => {
+    const org = h.org();
+    const { p } = await h.key(org);
+    const t = 'acme/decisions';
+    await h.bus.write(p, { topic: t, content: '# Décisions\n\n- Hébergement : OVH' });
+    const e1 = await h.bus.append(p, { topic: t, entry: 'Finalement on passe chez Scaleway' });
+    await h.bus.append(p, { topic: t, entry: 'Budget plafonné à 15 €' });
+
+    const r1 = await h.bus.read(p, { topic: t, include_log: false });
+    expect(r1.history).toEqual([]);
+    expect(r1.pending.map((x) => x.data)).toEqual([
+      'Finalement on passe chez Scaleway',
+      'Budget plafonné à 15 €',
+    ]);
+    expect(r1.pending_count).toBe(2);
+    expect((await h.bus.list(p, { prefix: 'acme/*' })).items[0]?.pending_entries).toBe(2);
+
+    // consolidation partielle jusqu'à la première entrée
+    await h.bus.write(p, {
+      topic: t,
+      content: '# Décisions\n\n- Hébergement : Scaleway',
+      consolidated_through: e1.id,
+    });
+    const r2 = await h.bus.read(p, { topic: t, include_log: false });
+    expect(r2.pending.map((x) => x.data)).toEqual(['Budget plafonné à 15 €']);
+    expect(r2.meta?.consolidated_through).toBe(e1.id);
+
+    // 'latest' : tout est intégré ; la marque survit à une réécriture sans consolidated_through
+    await h.bus.write(p, {
+      topic: t,
+      content: '# Décisions\n\n- Hébergement : Scaleway\n- Budget : 15 €',
+      consolidated_through: 'latest',
+    });
+    await h.bus.write(p, {
+      topic: t,
+      content: '# Décisions\n\n- Hébergement : Scaleway\n- Budget : 15 € HT',
+    });
+    const r3 = await h.bus.read(p, { topic: t, include_log: false });
+    expect(r3.pending).toEqual([]);
+    expect((await h.bus.list(p, { prefix: 'acme/*' })).items[0]?.pending_entries).toBe(0);
+    // le brut reste disponible sur demande
+    const raw = await h.bus.read(p, { topic: t, include_log: true });
+    expect(raw.history.some((x) => x.data === 'Finalement on passe chez Scaleway')).toBe(true);
+
+    expect(await codeOf(h.bus.write(p, { topic: t, content: 'x', consolidated_through: 'hier' }))).toBe(
+      'INVALID_ARGUMENT',
+    );
+  });
+
+  it('un topic « journal seul » sert toutes ses entrées comme à consolider', async () => {
+    const org = h.org();
+    const { p } = await h.key(org);
+    await h.bus.append(p, { topic: 'inbox', entry: 'Appeler Tom' });
+    const r = await h.bus.read(p, { topic: 'inbox', include_log: false });
+    expect(r.exists).toBe(false);
+    expect(r.pending.map((x) => x.data)).toEqual(['Appeler Tom']);
+  });
+});

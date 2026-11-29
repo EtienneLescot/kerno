@@ -134,6 +134,14 @@ export interface ReadResult {
   claim: ClaimInfo | null;
   history: HistoryEntry[];
   permissions: string[];
+  /**
+   * Entrées du journal pas encore intégrées à l'état (après meta.consolidated_through), de la plus
+   * ancienne à la plus récente : à consolider, pas des faits établis.
+   */
+  pending: HistoryEntry[];
+  /** Nombre d'entrées à consolider (au plus PENDING_SCAN ; pending_more si davantage). */
+  pending_count: number;
+  pending_more: boolean;
   /** Présent quand une version antérieure a été demandée (memory_read version=N). */
   current_version?: number;
   /** Entrées plus anciennes disponibles : à passer en history_before (journal complet sur la rétention). */
@@ -166,6 +174,12 @@ export interface TopicFlag {
   message: string;
 }
 
+/** Entrées du journal examinées pour compter celles à consolider (au-delà : « pending_more »). */
+export const PENDING_SCAN = 200;
+/** Entrées à consolider renvoyées par memory_read (les plus anciennes d'abord). */
+export const PENDING_SHOWN = 50;
+const STREAM_ID = /^\d{1,20}-\d{1,20}$/;
+
 /** Seuil d'ancienneté au-delà duquel un état est signalé comme peut-être obsolète. */
 export const STALE_DAYS = 90;
 const DAY_MS = 86_400_000;
@@ -180,6 +194,11 @@ export interface WriteInput {
   override_claim?: boolean;
   /** Patch de métadonnées (null retire un champ). Absent : celles de la version précédente sont gardées. */
   meta?: Record<string, unknown>;
+  /**
+   * Dernière entrée du journal intégrée à cet état (id d'entrée, ou 'latest' pour toutes celles
+   * présentes) : les entrées jusqu'à elle ne sont plus servies comme « à consolider ».
+   */
+  consolidated_through?: string;
 }
 
 export interface ListItem {
@@ -188,6 +207,8 @@ export interface ListItem {
   /** Première ligne utile du contenu (titre ou phrase de résumé), tronquée à 160 caractères. */
   summary: string | null;
   meta: TopicMeta | null;
+  /** Entrées du journal à consolider dans l'état (au plus PENDING_SCAN). */
+  pending_entries: number;
   updated_at: string | null;
   updated_by: PrincipalRef | null;
   size_bytes: number;
@@ -765,7 +786,8 @@ export class BusService {
     }
     await this.ownerWritable(res);
     const k = new OrgKeys(res.ownerOrgId);
-    const { content, meta } = await this.withMeta(k, res.path, i.content, ct, i.meta);
+    const ctu = await this.consolidationMark(k, res.path, i.consolidated_through);
+    const { content, meta } = await this.withMeta(k, res.path, i.content, ct, i.meta, ctu);
     const cfg = await this.cfgOf(res.ownerOrgId);
     const ttlS = i.ttl_seconds ?? (cfg.dttl ? Number(cfg.dttl) : 0);
     const metered = await this.admit(p, 'w', 1, res.billedTo === 'self', again);
@@ -858,10 +880,14 @@ export class BusService {
     raw: string,
     ct: string,
     patch: Record<string, unknown> | undefined,
+    consolidatedThrough?: string | null,
   ): Promise<{ content: string; meta: TopicMeta | null }> {
     if (!supportsMeta(ct)) {
-      if (patch !== undefined)
-        throw new KernoError('INVALID_ARGUMENT', 'meta is only supported for text/markdown and text/plain');
+      if (patch !== undefined || consolidatedThrough)
+        throw new KernoError(
+          'INVALID_ARGUMENT',
+          'meta and consolidated_through are only supported for text/markdown and text/plain',
+        );
       return { content: raw, meta: null };
     }
     const own = splitMeta(raw, ct);
@@ -870,9 +896,51 @@ export class BusService {
       const [c, pct] = await this.redis.hmget(k.t(path), 'c', 'ct');
       base = splitMeta(c ?? null, pct).meta;
     }
-    const meta = patch === undefined ? base : mergeMeta(base, normalizeMeta(patch));
+    let meta = patch === undefined ? base : mergeMeta(base, normalizeMeta(patch));
+    if (consolidatedThrough)
+      meta = mergeMeta(
+        meta,
+        normalizeMeta({ consolidated_through: consolidatedThrough }, { reserved: true }),
+      );
     const body = own.body ?? '';
     return { content: joinMeta(meta, body), meta };
+  }
+
+  /** Résout `consolidated_through` ('latest' : dernière entrée du journal présente). */
+  private async consolidationMark(k: OrgKeys, path: string, v: string | undefined) {
+    if (v === undefined) return null;
+    if (v === 'latest') {
+      const last = (await this.redis.xrevrange(k.e(path), '+', '-', 'COUNT', 1)) as unknown as Raw;
+      return ((last[0] as Raw | undefined)?.[0] as string | undefined) ?? null;
+    }
+    if (!STREAM_ID.test(v))
+      throw new KernoError('INVALID_ARGUMENT', "consolidated_through must be a log entry id or 'latest'");
+    return v;
+  }
+
+  /** Entrées du journal postérieures à la marque de consolidation (journal chaud). */
+  private async pendingRaw(k: OrgKeys, path: string, mark: string | undefined) {
+    const evs = (await this.redis.xrange(
+      k.e(path),
+      mark ? `(${mark}` : '-',
+      '+',
+      'COUNT',
+      PENDING_SCAN + 1,
+    )) as unknown as Raw;
+    const isAppend = (e: Raw) => {
+      const fl = e[1] as unknown as string[];
+      for (let j = 0; j < fl.length; j += 2) if (fl[j] === 'k') return fl[j + 1] === 'append';
+      return false;
+    };
+    return {
+      raw: (evs.slice(0, PENDING_SCAN) as Raw[]).filter(isAppend),
+      more: evs.length > PENDING_SCAN,
+    };
+  }
+
+  private async pendingOf(k: OrgKeys, path: string, mark: string | undefined) {
+    const { raw, more } = await this.pendingRaw(k, path, mark);
+    return { items: await this.decodeEvents(raw as Raw), more };
   }
 
   /**
@@ -881,7 +949,7 @@ export class BusService {
    */
   async read(
     p: Principal,
-    i: { topic: string; limit?: number; version?: number; history_before?: string },
+    i: { topic: string; limit?: number; version?: number; history_before?: string; include_log?: boolean },
   ): Promise<ReadResult> {
     const { r, res } = await this.readRes(p, i);
     const limit = Math.min(Math.max(i.limit ?? 20, 0), 500);
@@ -896,8 +964,25 @@ export class BusService {
     } else
       r.history_next_before =
         limit && r.history.length >= limit ? (r.history[r.history.length - 1]?.id ?? null) : null;
-    await this.labelRefs(p, [r.updated_by, r.claim?.holder, ...r.history.map((h) => h.by)]);
-    if (i.version === undefined || (r.exists && i.version === r.version)) return withMetaSplit(r);
+    // Le journal brut n'est servi qu'à la demande (include_log, limit ou history_before) : par défaut,
+    // seule la référence en vigueur et les entrées à consolider.
+    const wantsLog = i.include_log ?? (i.limit !== undefined || i.history_before !== undefined);
+    if (!wantsLog) {
+      r.history = [];
+      r.history_next_before = null;
+    }
+    const cur = withMetaSplit(r);
+    const pend = await this.pendingOf(new OrgKeys(res.ownerOrgId), res.path, cur.meta?.consolidated_through);
+    cur.pending = pend.items.slice(0, PENDING_SHOWN);
+    cur.pending_count = pend.items.length;
+    cur.pending_more = pend.more || pend.items.length > PENDING_SHOWN;
+    await this.labelRefs(p, [
+      cur.updated_by,
+      cur.claim?.holder,
+      ...cur.history.map((h) => h.by),
+      ...cur.pending.map((h) => h.by),
+    ]);
+    if (i.version === undefined || (r.exists && i.version === r.version)) return cur;
     const rev = await this.revisionsOrFail().get(res.ownerOrgId, res.path, i.version);
     if (!rev || (r.exists && rev.version > r.version))
       throw new KernoError('NOT_FOUND', `version ${i.version} of '${i.topic}' is not retained`, {
@@ -906,6 +991,9 @@ export class BusService {
     const [info] = await this.revisionInfos(p, [rev], r);
     return withMetaSplit({
       ...r,
+      pending: [],
+      pending_count: 0,
+      pending_more: false,
       version: rev.version,
       content: rev.content,
       content_type: rev.content_type,
@@ -1179,6 +1267,9 @@ export class BusService {
       content: f ? (f[0] as string) : null,
       content_type: f ? (f[1] as string) : null,
       meta: null, // contenu brut ici (historique, diff) ; read() sépare l'en-tête
+      pending: [],
+      pending_count: 0,
+      pending_more: false,
       size_bytes: f ? Number(f[2]) : 0,
       created_at: f ? iso(f[3] as string) : null,
       updated_at: f ? iso(f[4] as string) : null,
@@ -1514,11 +1605,17 @@ export class BusService {
         const sm = splitMeta(m.content, m.content_type);
         if (i.type !== undefined && (sm.meta?.type ?? 'note') !== i.type) continue;
         if (i.status !== undefined && sm.meta?.status !== i.status) continue;
+        const pend = await this.pendingRaw(
+          new OrgKeys(scope.ownerOrgId),
+          m.path,
+          sm.meta?.consolidated_through,
+        );
         items.push({
           topic: ref,
           version: m.version,
           summary: topicSummary(sm.body, m.content_type),
           meta: sm.meta,
+          pending_entries: pend.raw.length,
           updated_at: m.updated_at,
           updated_by: await this.principalRef(m.updated_by_actor, m.updated_by_org),
           size_bytes: m.size_bytes,

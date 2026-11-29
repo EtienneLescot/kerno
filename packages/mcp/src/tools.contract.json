@@ -184,7 +184,7 @@
     {
       "name": "memory_write",
       "title": "Write topic state (compare-and-swap)",
-      "description": "Save to Kerno, the shared, versioned knowledge base the user's team and partner organizations work from: atomically replace the current state of a topic, a living document such as a decision, a spec, project status or a convention. What you write is visible to everyone with access to the topic. Pass expected_version (from memory_read) to avoid overwriting someone else's change: if it no longer matches, nothing is written and VERSION_CONFLICT is returned with the current version (and content if you can read it). expected_version=0 means 'create only'. If the topic is claimed by someone else, pass their claim_token or the write fails with CLAIMED. Pass meta to give the topic a type and a status (decision, task, document, person, note): they are kept from one version to the next.",
+      "description": "Save to Kerno, the shared, versioned knowledge base the user's team and partner organizations work from: atomically replace the current state of a topic, a living document such as a decision, a spec, project status or a convention. What you write is visible to everyone with access to the topic. Pass expected_version (from memory_read) to avoid overwriting someone else's change: if it no longer matches, nothing is written and VERSION_CONFLICT is returned with the current version (and content if you can read it). expected_version=0 means 'create only'. If the topic is claimed by someone else, pass their claim_token or the write fails with CLAIMED. Pass meta to give the topic a type and a status (decision, task, document, person, note): they are kept from one version to the next. To consolidate a log (memory_append entries listed under pending by memory_read), rewrite the state with what still holds and pass consolidated_through.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -261,6 +261,11 @@
               }
             },
             "additionalProperties": false
+          },
+          "consolidated_through": {
+            "type": "string",
+            "maxLength": 42,
+            "description": "Id of the last log entry (from memory_read pending) you folded into this state, or 'latest' for all entries present. Entries up to it are no longer returned as 'to consolidate'; they stay in the log for undo and audit."
           }
         },
         "required": ["topic", "content"],
@@ -304,7 +309,7 @@
     {
       "name": "memory_read",
       "title": "Read topic",
-      "description": "Recall from Kerno, the shared, versioned knowledge base of the user's team and partners: read the current state of a topic (a living document: decision, spec, status, convention): content, version, active claim and the most recent history entries (appends and operations), newest first. Pass version to read an earlier retained version (see memory_history), e.g. to show or restore it.",
+      "description": "Recall from Kerno, the shared, versioned knowledge base of the user's team and partners: read the current state of a topic (a living document: decision, spec, status, convention): content, meta, version and active claim. Pass version to read an earlier retained version (see memory_history), e.g. to show or restore it. The answer is the state in force (content, meta); log entries not yet consolidated come apart under pending. The raw log (history) is only returned with include_log, limit or history_before.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -315,8 +320,7 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 500,
-            "default": 20,
-            "description": "Number of history entries to return."
+            "description": "Number of raw log entries (history) to return, newest first (default 20 when the log is asked for). Passing it asks for the raw log."
           },
           "version": {
             "type": "integer",
@@ -327,6 +331,10 @@
             "type": "string",
             "pattern": "^[0-9]{1,20}-[0-9]{1,20}$",
             "description": "Page back through the log: entries older than this id (history_next_before of the previous read). Older entries come from durable storage, for the whole retention period."
+          },
+          "include_log": {
+            "type": "boolean",
+            "description": "Also return the raw log (history: past writes and log entries, consolidated or not). Only to check or undo something: raw entries may be outdated, answer from the state."
           }
         },
         "required": ["topic"],
@@ -425,6 +433,38 @@
           },
           "meta": {
             "$ref": "#/$defs/meta"
+          },
+          "pending": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["id", "kind", "at", "by"],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "by": {
+                  "$ref": "#/$defs/principal"
+                },
+                "data": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Log entries not yet folded into the state, oldest first: raw notes to consolidate, not established facts."
+          },
+          "pending_count": {
+            "type": "integer"
+          },
+          "pending_more": {
+            "type": "boolean"
           }
         }
       },
@@ -668,6 +708,10 @@
                 },
                 "meta": {
                   "$ref": "#/$defs/meta"
+                },
+                "pending_entries": {
+                  "type": "integer",
+                  "description": "Log entries not yet folded into the state (up to 200)."
                 }
               }
             }
