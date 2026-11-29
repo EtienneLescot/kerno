@@ -6,6 +6,8 @@ on:
   pull_request:
   push:
     branches: [main]
+  schedule:
+    - cron: "23 2 * * *" # nightly: new CVEs in dependencies, without waiting for a push
   workflow_dispatch:
 permissions:
   contents: read
