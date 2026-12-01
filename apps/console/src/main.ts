@@ -34,6 +34,7 @@ import { auditPage } from './pages/audit.ts';
 import { acceptPage, invitationPage, loginPage, rememberShareLink } from './pages/auth.ts';
 import { authorizePage } from './pages/authorize.ts';
 import { billingPage } from './pages/billing.ts';
+import { CONNECT_LABEL, connectPage } from './pages/connect.ts';
 import { grantsPage } from './pages/grants.ts';
 import { homePage, newSpacePage } from './pages/home.ts';
 import { keysPage } from './pages/keys.ts';
@@ -57,6 +58,7 @@ interface Section {
 }
 const SECTIONS: Record<string, Section> = {
   start: { title: tr({ fr: 'Premier pas', en: 'Get started' }), min: 'member', page: startPage },
+  connect: { title: CONNECT_LABEL, min: 'member', page: connectPage },
   memory: { title: tr({ fr: 'Données', en: 'Data' }), min: 'member', page: memoryPage },
   keys: { title: tr({ fr: 'Clés API', en: 'API keys' }), min: 'member', page: keysPage },
   shares: { title: tr({ fr: 'Partages', en: 'Shares' }), min: 'admin', page: sharesPage },
@@ -75,7 +77,7 @@ const NO_SUCH_PAGE = tr({ fr: 'Cette page n’existe pas.', en: 'This page does 
 const BACK_HOME = tr({ fr: 'Retour à l’accueil', en: 'Back to home' });
 /** Anciennes adresses (console v1) redirigées vers leur nouvelle place. */
 const ALIASES: Record<string, string> = {
-  mcp: 'start',
+  mcp: 'connect',
   teams: 'members#equipes',
   'service-accounts': 'members#comptes-de-service',
 };
@@ -234,6 +236,17 @@ function navItem(href: string, ic: IconName, label: string, currentPage: boolean
   );
 }
 
+/**
+ * Bouton permanent « Connecter un assistant », en tête de la barre latérale sur toutes les pages : une
+ * fois l'espace créé, c'est là qu'on retrouve comment brancher Claude, ChatGPT, Codex…
+ */
+function connectCta(o: Org, here: boolean) {
+  return link(`/orgs/${o.slug}/connect`, [icon('plug'), CONNECT_LABEL], {
+    class: here ? 'btn secondary side-cta' : 'btn primary side-cta',
+    ...(here ? { 'aria-current': 'page' } : {}),
+  });
+}
+
 function renderSide(o: Org | null, section: string, nav: NavInfo | null, chooser = true) {
   if (!side) return;
   const me = state.me;
@@ -332,12 +345,25 @@ function renderSide(o: Org | null, section: string, nav: NavInfo | null, chooser
   clear(side);
   side.classList.remove('open');
   append(side, [
-    h('div', { class: 'topbar' }, homeLink(), h('span', { class: 'org-now' }, o?.name ?? ''), menu),
+    h(
+      'div',
+      { class: 'topbar' },
+      homeLink(),
+      h('span', { class: 'org-now' }, o?.name ?? ''),
+      o && nav && section !== 'connect'
+        ? link(`/orgs/${o.slug}/connect`, [icon('plug'), h('span', { class: 'sr-only' }, CONNECT_LABEL)], {
+            class: 'btn icon top-cta',
+            title: CONNECT_LABEL,
+          })
+        : null,
+      menu,
+    ),
     h(
       'div',
       { class: 'side-panel', id: panelId },
       homeLink(),
       me && chooser ? orgSwitcher(o) : null,
+      o && nav ? connectCta(o, section === 'connect') : null,
       navEl,
       me
         ? h(

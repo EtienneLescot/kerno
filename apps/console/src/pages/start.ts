@@ -3,12 +3,11 @@
  * Premier pas : espace créé, outil connecté (clé prête et commande à coller, voyant allumé à la première
  * requête), équipe invitée. La clé créée ici n'est gardée qu'en mémoire, le temps de la page.
  */
-import { get, post } from '../api.ts';
+import { get } from '../api.ts';
 import {
   can,
   errorText,
   every,
-  invalidateNav,
   link,
   markStarted,
   type NavInfo,
@@ -23,34 +22,15 @@ import { sitePath, tr } from '../i18n.ts';
 import { icon } from '../icons.ts';
 import { btn, pageHead } from '../ui.ts';
 import { hhmm, namesOf, verbs } from '../words.ts';
-import { commandTabs } from './connect.ts';
+import { commandTabs, createToolKey } from './connect.ts';
 
 const fresh = new Map<string, { name: string; secret: string }>();
 const creatingKey = new Map<string, Promise<void>>();
-const DAY = 86_400_000;
 /** Nom de la première clé, créée d'office. */
 const FIRST_KEY = tr({ fr: 'premier-agent', en: 'first-agent' });
 
 async function createKey(o: Org, name: string) {
-  const org = await get<any>(`/api/cp/orgs/${o.id}`);
-  // Un membre ne peut pas dépasser ses propres droits : sa clé reprend les droits de base des membres.
-  const perms = can(o, 'admin')
-    ? ['read', 'write', 'append', 'claim']
-    : namesOf(org.member_baseline_perms & 15);
-  if (!perms.length)
-    throw new Error(
-      tr({
-        fr: 'Vos droits ne permettent pas de créer une clé : demandez-en une à un administrateur.',
-        en: 'Your permissions do not allow you to create a key: ask an admin for one.',
-      }),
-    );
-  const r = await post<{ key: string }>(`/api/cp/orgs/${o.id}/api-keys`, {
-    name,
-    scopes: [{ pattern: '*', perms }],
-    expires_at: new Date(Date.now() + 90 * DAY).toISOString(),
-  });
-  fresh.set(o.id, { name, secret: r.key });
-  invalidateNav(o.id);
+  fresh.set(o.id, { name, secret: await createToolKey(o, name) });
 }
 
 function once(o: Org, name: string) {
@@ -147,14 +127,14 @@ export async function startPage(o: Org, nav: NavInfo): Promise<Child[]> {
           {},
           tr({
             fr: [
-              'Votre premier outil est connecté. Claude, Claude Code et Codex se connectent depuis l’outil lui-même, sans clé (',
-              guide(),
-              ') ; pour un autre outil, créez-lui sa propre clé.',
+              'Votre premier assistant est connecté. Pour en brancher d’autres, ouvrez ',
+              link(`${base}/connect`, 'Connecter un assistant'),
+              ' : le bouton reste en haut de la barre latérale.',
             ],
             en: [
-              'Your first tool is connected. Claude, Claude Code and Codex connect from the tool itself, without a key (',
-              guide(),
-              '). For any other tool, create a key of its own.',
+              'Your first assistant is connected. To connect more, open ',
+              link(`${base}/connect`, 'Connect an assistant'),
+              ': the button stays at the top of the sidebar.',
             ],
           }),
         )
@@ -169,13 +149,17 @@ export async function startPage(o: Org, nav: NavInfo): Promise<Child[]> {
                 })
               : tr({
                   fr: [
-                    'Claude, Claude Code et Codex se connectent sans clé (',
+                    'Claude, ChatGPT, Claude Code, Codex et Le Chat se connectent sans clé (',
                     guide(),
+                    ', ou ',
+                    link(`${base}/connect`, 'Connecter un assistant'),
                     '). Pour un autre outil, créez une clé : la commande prête à coller s’affichera ici.',
                   ],
                   en: [
-                    'Claude, Claude Code and Codex connect without a key (',
+                    'Claude, ChatGPT, Claude Code, Codex and Le Chat connect without a key (',
                     guide(),
+                    ', or ',
+                    link(`${base}/connect`, 'Connect an assistant'),
                     '). For any other tool, create a key: the ready-to-paste command will appear here.',
                   ],
                 }),
@@ -272,10 +256,10 @@ export async function startPage(o: Org, nav: NavInfo): Promise<Child[]> {
         step(
           connected ? 'done' : 'now',
           2,
-          tr({ fr: 'Connecter un outil', en: 'Connect a tool' }),
+          tr({ fr: 'Connecter un assistant', en: 'Connect an assistant' }),
           tr({
-            fr: 'Claude, Claude Code, Codex, Cursor ou tout client MCP',
-            en: 'Claude, Claude Code, Codex, Cursor or any MCP client',
+            fr: 'Claude, ChatGPT, Claude Code, Codex, Le Chat, Cursor…',
+            en: 'Claude, ChatGPT, Claude Code, Codex, Le Chat, Cursor…',
           }),
         ),
         member
@@ -314,7 +298,7 @@ export async function startPage(o: Org, nav: NavInfo): Promise<Child[]> {
       h(
         'section',
         { class: 'card' },
-        h('h2', { class: 'sr-only' }, tr({ fr: 'Connecter un outil', en: 'Connect a tool' })),
+        h('h2', { class: 'sr-only' }, tr({ fr: 'Connecter un assistant', en: 'Connect an assistant' })),
         f
           ? [...commandTabs(f.secret, connect), h('div', { class: 'card-b status-wrap' }, statusBox)]
           : h('div', { class: 'card-b' }, connect, statusBox),

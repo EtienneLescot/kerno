@@ -437,6 +437,18 @@ main#main:focus {
   font: 12px var(--mono);
   color: var(--mute);
 }
+/* bouton permanent « Connecter un assistant » (barre latérale, et icône de la barre du haut sur mobile) */
+.side-cta {
+  width: 100%;
+  justify-content: flex-start;
+}
+.btn.top-cta {
+  border-color: var(--line2);
+}
+.keyed {
+  display: grid;
+  gap: 12px;
+}
 .navh {
   padding: 20px 8px 6px;
   font-size: 12px;
@@ -2028,4 +2040,13 @@ details.more + .card {
 .connect-nudge p {
   margin: 0 0 12px;
   color: var(--sec);
+}
+
+/* libellés longs (anglais) : le bouton passe à la ligne plutôt que de déborder sur mobile */
+.danger-zone .btn {
+  max-width: 100%;
+  height: auto;
+  min-height: 36px;
+  white-space: normal;
+  text-align: center;
 }

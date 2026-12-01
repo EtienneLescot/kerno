@@ -72,6 +72,8 @@ const FRENCH =
   /[àâçéèêëîïôûùüÿœæÀÂÇÉÈÊËÎÏÔÛÙÜŸŒ«»]|(^|[^\p{L}])(l|d|j|n|s|c|qu)’|\b(le|la|les|des|du|une|un|et|ou|pour|dans|avec|sur|sans|vous|votre|vos|nous|est|sont|aucun|aucune|tout|tous|toutes|clé|clés|espace|partage|droit|droits|membre|membres|jamais|Annuler|Enregistrer|Supprimer|Ajouter|Retirer)\b/iu;
 /** Valeurs neutres admises hors paire (noms propres, code, unités). */
 const NEUTRAL = new Set(['Français']);
+/** Noms de produits qui ressemblent à du français (« Le Chat » de Mistral AI, son adresse). */
+const PRODUCTS = /Le Chat|le-chat/g;
 
 function isFrSide(n: ts.Node): boolean {
   // Identifiants techniques (ancres de page) : pas du texte affiché.
@@ -194,7 +196,8 @@ describe('console bilingue : paires fr / en', () => {
           for (const t of ts.isTemplateExpression(n)
             ? texts(n).filter((_, i) => i <= n.templateSpans.length)
             : [n.text])
-            if (FRENCH.test(t) && !NEUTRAL.has(t)) leaks.push(`${where(sf, n)} : ${JSON.stringify(t)}`);
+            if (FRENCH.test(t.replace(PRODUCTS, '')) && !NEUTRAL.has(t))
+              leaks.push(`${where(sf, n)} : ${JSON.stringify(t)}`);
           if (!ts.isTemplateExpression(n)) return;
         }
         ts.forEachChild(n, visit);

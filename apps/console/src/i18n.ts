@@ -79,6 +79,9 @@ const SITE: Record<string, Pair<string>> = {
   export: { fr: '/export/', en: '/en/export/' },
   claude: { fr: '/claude/', en: '/en/claude/' },
   antigravity: { fr: '/antigravity/', en: '/en/antigravity/' },
+  chatgpt: { fr: '/chatgpt/', en: '/en/chatgpt/' },
+  leChat: { fr: '/le-chat/', en: '/en/le-chat/' },
+  guides: { fr: '/guides/', en: '/en/guides/' },
   withdrawal: { fr: '/retractation/', en: '/en/withdrawal/' },
 };
 export type SitePage =
@@ -91,6 +94,9 @@ export type SitePage =
   | 'export'
   | 'claude'
   | 'antigravity'
+  | 'chatgpt'
+  | 'leChat'
+  | 'guides'
   | 'withdrawal';
 export const sitePath = (p: SitePage) => SITE[p]![lang];
 

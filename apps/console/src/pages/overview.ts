@@ -8,6 +8,7 @@ import { icon } from '../icons.ts';
 import { card, empty, pageHead } from '../ui.ts';
 import { monthName, relTime } from '../words.ts';
 import { actorName, auditSentence } from './audit.ts';
+import { CONNECT_LABEL } from './connect.ts';
 
 export function statusNotice(status: string): Child {
   return status === 'past_due'
@@ -186,8 +187,9 @@ export async function overviewPage(o: Org): Promise<Child[]> {
       [org.name, ' · ', h('code', {}, `@${org.slug}`)],
       [
         link(`${base}/keys?nouvelle`, [icon('plus'), tr({ fr: 'Nouvelle clé', en: 'New key' })], {
-          class: 'btn primary',
+          class: 'btn secondary',
         }),
+        link(`${base}/connect`, [icon('plug'), CONNECT_LABEL], { class: 'btn primary' }),
       ],
     ),
     statusNotice(org.status),
@@ -203,13 +205,10 @@ export async function overviewPage(o: Org): Promise<Child[]> {
             'p',
             {},
             tr({
-              fr: 'Une clé par outil : la commande à coller s’affiche à sa création. ',
-              en: 'One key per tool: the command to paste is shown when you create it. ',
+              fr: 'Chacun travaille sur l’espace depuis son assistant (Claude, ChatGPT, Codex…). ',
+              en: 'Everyone works on the workspace from their own assistant (Claude, ChatGPT, Codex…). ',
             }),
-            link(
-              `${base}/start`,
-              tr({ fr: 'Revoir le premier pas', en: 'Review the getting started steps' }),
-            ),
+            link(`${base}/connect`, CONNECT_LABEL),
             '.',
           ),
         ),

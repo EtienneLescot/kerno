@@ -55,6 +55,7 @@ const ICONS = {
   x: [p('M4 4l8 8M12 4l-8 8')],
   out: [p('M6 2.75H3.75a1 1 0 0 0-1 1v8.5a1 1 0 0 0 1 1H6M10.5 5.25L13.25 8l-2.75 2.75M13 8H6.5')],
   arrow: [p('M3 8h10M9 4l4 4-4 4')],
+  plug: [p('M6 1.75v3M10 1.75v3M4 4.75h8v2.5a4 4 0 0 1-8 0zM8 11.25v3')],
 } satisfies Record<string, Shape[]>;
 
 export type IconName = keyof typeof ICONS;
