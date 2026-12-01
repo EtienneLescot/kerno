@@ -40,7 +40,15 @@ export interface TopicMeta {
   owner?: string;
   due?: string;
   decided_at?: string;
+  /** Date jusqu'à laquelle l'information vaut (« en vigueur jusqu'au 31 mars ») : passée, elle est à revoir. */
+  valid_until?: string;
+  /** Date à laquelle l'agent doit en reparler de lui-même (rappel). */
+  remind_on?: string;
+  /** Date de l'événement que le topic décrit (réunion, livraison, rendez-vous). */
+  event_on?: string;
   tags?: string[];
+  /** Origine d'un document importé (adresse Notion, Drive, SharePoint, chemin de fichier) : sert à ne pas le doubler. */
+  source?: string;
   /** Champs gérés par le serveur (remplacement, consolidation) : conservés tels quels. */
   supersedes?: string[];
   superseded_by?: string;
@@ -48,7 +56,20 @@ export interface TopicMeta {
 }
 
 /** Champs que l'agent peut fixer par le paramètre `meta` (les autres sont gérés par le serveur). */
-export const PUBLIC_FIELDS = ['type', 'status', 'owner', 'due', 'decided_at', 'tags'] as const;
+export const PUBLIC_FIELDS = [
+  'type',
+  'status',
+  'owner',
+  'due',
+  'decided_at',
+  'valid_until',
+  'remind_on',
+  'event_on',
+  'tags',
+  'source',
+] as const;
+/** Champs de date (YYYY-MM-DD) : échéance, décision, validité, rappel, événement. */
+export const DATE_FIELDS = ['due', 'decided_at', 'valid_until', 'remind_on', 'event_on'] as const;
 const RESERVED_FIELDS = ['supersedes', 'superseded_by', 'consolidated_through'] as const;
 const FIELD_ORDER = [...PUBLIC_FIELDS, ...RESERVED_FIELDS];
 
@@ -105,8 +126,16 @@ export function normalizeMeta(
           throw bad(`meta.${k} must be a string of 1 to 200 characters`);
         out[k] = v.trim();
         break;
+      case 'source':
+        if (typeof v !== 'string' || !v.trim() || v.length > 2000)
+          throw bad('meta.source must be a string of 1 to 2000 characters');
+        out.source = v.trim();
+        break;
       case 'due':
       case 'decided_at':
+      case 'valid_until':
+      case 'remind_on':
+      case 'event_on':
         if (typeof v !== 'string' || !isDate(v)) throw bad(`meta.${k} must be a date YYYY-MM-DD`);
         out[k] = v;
         break;

@@ -1,6 +1,7 @@
 import { loadAccountConfig, type pg } from '@kerno/db';
 import type { ConfigProvider } from './service.ts';
 
+export * from './agenda.ts';
 export * from './auth.ts';
 export * from './diff.ts';
 export * from './keys.ts';

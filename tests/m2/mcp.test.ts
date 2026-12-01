@@ -22,7 +22,7 @@ afterAll(async () => {
 });
 
 describe('MCP contract (M2-CA-10)', () => {
-  it('tools/list equals tools.contract.json with $defs inlined and the §4.2.2 error branch (18 tools)', async () => {
+  it('tools/list equals tools.contract.json with $defs inlined and the §4.2.2 error branch (22 tools)', async () => {
     const r = await rpc(app.base, key, { jsonrpc: '2.0', id: 1, method: 'tools/list' });
     expect(r.status).toBe(200);
     expect(r.json.result.tools).toEqual(CONTRACT.tools.map((t) => withErrorBranch(inlineRefs(t))));
@@ -34,6 +34,7 @@ describe('MCP contract (M2-CA-10)', () => {
       'memory_write',
       'memory_read',
       'memory_append',
+      'memory_comment',
       'memory_claim',
       'memory_release',
       'memory_list',
@@ -43,6 +44,9 @@ describe('MCP contract (M2-CA-10)', () => {
       'memory_diff',
       'memory_restore',
       'memory_review',
+      'memory_changes',
+      'memory_timeline',
+      'memory_import',
       'memory_delete',
       'memory_export',
       'memory_share',
@@ -260,7 +264,7 @@ describe('official SDK conformance (M2-CA-11, TypeScript)', () => {
     await client.connect(transport as never);
     expect(client.getServerVersion()?.name).toBe('kerno');
     const { tools } = await client.listTools();
-    expect(tools).toHaveLength(18);
+    expect(tools).toHaveLength(22);
     const ok = async (name: string, args: Record<string, unknown>) => {
       const r = await client.callTool({ name, arguments: args });
       expect(r.isError, `${name}: ${JSON.stringify(r.content)}`).toBe(false);

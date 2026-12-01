@@ -3,11 +3,13 @@
  *   kubectl -n kerno exec kerno-worker-0 -- node --import tsx apps/worker/src/main-ops.ts …
  *   revoke --key-id a,b | --org <id> | --all --yes   --reason "…" [--operator <nom>]
  *   rehydrate <org_id>
+ *   kv-to-valkey [--force]   copie fidèle kerno.kv_* (KV_DATABASE_URL ou DATABASE_URL) → VALKEY_URL,
+ *                            bus/control/worker arrêtés (passage KV_BACKEND=postgres → valkey)
  * Variables : DATABASE_URL, KV_BACKEND (postgres en serverless) ou VALKEY_URL, OPS_DB_ROLE (facultatif).
  */
 import { parseArgs } from 'node:util';
 import { createPool } from '@kerno/db';
-import { openStore } from '@kerno/kv';
+import { copyPgKvToValkey, openStore } from '@kerno/kv';
 import { emergencyRevoke } from './emergency-revoke.ts';
 import { rehydrateOrg } from './jobs.ts';
 
@@ -20,10 +22,19 @@ const { positionals, values } = parseArgs({
     yes: { type: 'boolean', default: false },
     reason: { type: 'string', default: '' },
     operator: { type: 'string' },
+    force: { type: 'boolean', default: false },
   },
 });
 const pool = createPool(process.env.DATABASE_URL ?? 'postgres://postgres@127.0.0.1:5432/kerno');
-const redis = openStore(process.env);
+const [cmd0] = positionals;
+// kv-to-valkey : la source est PostgreSQL, la cible Valkey, quel que soit KV_BACKEND.
+const redis =
+  cmd0 === 'kv-to-valkey'
+    ? openStore({
+        KV_BACKEND: 'valkey',
+        ...(process.env.VALKEY_URL ? { VALKEY_URL: process.env.VALKEY_URL } : {}),
+      })
+    : openStore(process.env);
 const role = process.env.OPS_DB_ROLE || undefined;
 let code = 0;
 try {
@@ -44,8 +55,15 @@ try {
     console.log(JSON.stringify(r));
   } else if (cmd === 'rehydrate' && arg) {
     console.log(JSON.stringify(await rehydrateOrg(redis, pool, arg, role ? { role } : {})));
+  } else if (cmd === 'kv-to-valkey') {
+    const src = createPool(process.env.KV_DATABASE_URL ?? process.env.DATABASE_URL ?? '');
+    try {
+      console.log(JSON.stringify(await copyPgKvToValkey(src, redis, { force: values.force })));
+    } finally {
+      await src.end();
+    }
   } else {
-    console.error('usage: main-ops.ts revoke … | rehydrate <org_id>');
+    console.error('usage: main-ops.ts revoke … | rehydrate <org_id> | kv-to-valkey [--force]');
     code = 2;
   }
 } catch (e) {

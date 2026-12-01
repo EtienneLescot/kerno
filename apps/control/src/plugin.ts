@@ -7,6 +7,7 @@ import type { Mailer } from '@kerno/mail';
 import type { Redis } from 'iovalkey';
 import type pg from 'pg';
 import type { ControlAppOptions } from './app.ts';
+import type { SignupMethod } from './auth.ts';
 import type { ControlService } from './service.ts';
 
 export type Log = (o: unknown) => void;
@@ -25,8 +26,9 @@ export interface ControlRuntime {
 
 export interface ControlPlugin {
   /** Événements produit (création d'espace, de clé…), par org. */
-  events?: (event: string, orgId: string, props?: Props) => void;
-  onUserCreated?: (userId: string) => void;
+  events?: (event: string, orgId: string, props?: Props, userId?: string) => void;
+  /** Compte créé ; `method` : moyen d'inscription (email, github, google, other). */
+  onUserCreated?: (userId: string, method: SignupMethod) => void;
   /** Options supplémentaires de l'application (routes, mesure de la console, crochets). */
   app?: (rt: ControlRuntime) => Partial<ControlAppOptions>;
   stop?: () => void;

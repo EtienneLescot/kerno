@@ -1,5 +1,6 @@
 import {
   hourId,
+  isKernoError,
   KernoError,
   lexRange,
   monthEndUnix,
@@ -10,8 +11,10 @@ import {
   perms,
   randomToken,
   sha256hex,
+  TOPIC_RE,
 } from '@kerno/core';
 import type { Redis } from 'iovalkey';
+import { type AgendaItem, agendaOf, dayOf, timelineOf, validityEnded } from './agenda.ts';
 import type { Authorizer, Principal, Resolution, Scope } from './auth.ts';
 import { diffLines, splitLines, unifiedDiff } from './diff.ts';
 import { EXP_ORGS, OrgKeys } from './keys.ts';
@@ -147,8 +150,16 @@ export interface ReadResult {
   pending_more: boolean;
   /** Présent quand le topic n'est plus en vigueur : suivre superseded_by pour la référence actuelle. */
   out_of_force?: OutOfForceNotice;
-  /** Présent quand une version antérieure a été demandée (memory_read version=N). */
+  /** Présent quand une version antérieure a été demandée (memory_read version=N ou as_of). */
   current_version?: number;
+  /** Fils de commentaires ouverts sur ce topic (memory_comment action 'list' pour les lire). */
+  open_comments?: number;
+  /** Aperçu des fils ouverts (au plus COMMENT_PREVIEW_MAX) : à signaler à l'utilisateur avant de modifier. */
+  open_comment_threads?: CommentPreview[];
+  /** Présent avec as_of : la version servie était celle en vigueur à cette date. */
+  as_of?: string;
+  /** Présent quand meta.valid_until est passée : l'information est à revoir avant de s'y fier. */
+  validity_ended?: { valid_until: string; message: string };
   /** Entrées plus anciennes disponibles : à passer en history_before (journal complet sur la rétention). */
   history_next_before?: string | null;
 }
@@ -179,6 +190,56 @@ export interface TopicFlag {
   message: string;
 }
 
+/** Commentaires gardés au plus par topic, et longueur d'un commentaire. */
+export const COMMENTS_MAX = 500;
+export const COMMENT_MAX_CHARS = 4000;
+
+/** Commentaire stocké (hash du topic, champ = id). */
+interface StoredComment {
+  id: string;
+  parent: string | null;
+  quote: string | null;
+  body: string;
+  by: string;
+  org: string;
+  at: number;
+  version: number;
+  resolved_at?: number;
+  resolved_by?: string;
+  resolved_org?: string;
+}
+
+export interface CommentThread {
+  id: string;
+  quote: string | null;
+  /** Version du topic quand le fil a été ouvert ; la citation peut ne plus figurer dans le texte. */
+  version: number;
+  quote_found: boolean | null;
+  status: 'open' | 'resolved';
+  resolved_at: string | null;
+  resolved_by: PrincipalRef | null;
+  comments: { id: string; body: string; at: string; by: PrincipalRef | null }[];
+}
+
+/** Aperçu d'un fil ouvert, servi par memory_read et memory_write (texte du premier commentaire tronqué). */
+export interface CommentPreview {
+  id: string;
+  quote: string | null;
+  quote_found: boolean | null;
+  by: PrincipalRef | null;
+  at: string;
+  body: string;
+  replies: number;
+}
+
+/** Fils ouverts montrés au plus dans memory_read et memory_write. */
+export const COMMENT_PREVIEW_MAX = 5;
+const COMMENT_PREVIEW_CHARS = 300;
+
+/** Documents versés au plus par appel de memory_import. */
+export const IMPORT_MAX = 50;
+/** Topics examinés au plus par memory_changes. */
+export const CHANGES_SCAN = 2000;
 /** Topics examinés au plus par memory_review. */
 export const REVIEW_MAX = 500;
 /** Entrées du journal examinées pour compter celles à consolider (au-delà : « pending_more »). */
@@ -230,6 +291,10 @@ export interface WriteResult {
   meta: TopicMeta | null;
   /** Topics marqués remplacés par cette écriture (supersedes). */
   superseded?: SupersededRef[];
+  /** Écriture d'un agent sur un topic qui garde des fils de commentaires ouverts : à traiter. */
+  open_comments?: number;
+  open_comment_threads?: CommentPreview[];
+  comments_hint?: string;
 }
 
 /** Seuil de confirmation : au-delà, un agent doit avoir l'accord explicite de l'utilisateur. */
@@ -720,6 +785,7 @@ export class BusService {
       } catch (e) {
         // Un refus n'est prononcé que sur des instantanés à jour (droit accordé récemment).
         if (attempt === 0 && this.auth.refreshIfStale && (await this.auth.refreshIfStale(p, ref))) continue;
+        if (e instanceof KernoError) this.traceDenied(p, ref, e.code, bits[0]);
         if (e instanceof KernoError && e.code === 'NOT_FOUND' && r.external) await this.shareEnded(p, r);
         throw e;
       }
@@ -923,6 +989,12 @@ export class BusService {
       const acked = await this.redis.wait(1, 50).catch(() => 0);
       if (acked < 1) throw new KernoError('UNAVAILABLE', 'write not acknowledged by replica', {}, 100);
     }
+    // Écriture d'un agent sur un document commenté : les fils ouverts lui sont rappelés, pour qu'il
+    // les signale à l'utilisateur et résolve ceux que sa modification règle.
+    const open =
+      i.guard && perms.has(res.perms, 'read')
+        ? await this.openThreads(p, res.ownerOrgId, res.path, splitMeta(content, ct).body ?? '')
+        : null;
     return {
       topic: i.topic,
       version: Number(r[1]),
@@ -932,6 +1004,14 @@ export class BusService {
       meta,
       ...(olds.length
         ? { superseded: await Promise.all(olds.map((o) => this.markSuperseded(p, o, i.topic))) }
+        : {}),
+      ...(open
+        ? {
+            open_comments: open.count,
+            open_comment_threads: open.threads,
+            comments_hint:
+              "This document has open comment threads: tell the user about them (who asked what), resolve with memory_comment action 'resolve' those this change settles, reply to the others if useful.",
+          }
         : {}),
     };
   }
@@ -1109,8 +1189,17 @@ export class BusService {
    */
   async read(
     p: Principal,
-    i: { topic: string; limit?: number; version?: number; history_before?: string; include_log?: boolean },
+    i: {
+      topic: string;
+      limit?: number;
+      version?: number;
+      history_before?: string;
+      include_log?: boolean;
+      as_of?: string;
+    },
   ): Promise<ReadResult> {
+    if (i.as_of !== undefined && i.version !== undefined)
+      throw new KernoError('INVALID_ARGUMENT', 'pass version or as_of, not both');
     const { r, res } = await this.readRes(p, i);
     const limit = Math.min(Math.max(i.limit ?? 20, 0), 500);
     if (i.history_before !== undefined) {
@@ -1137,18 +1226,84 @@ export class BusService {
     cur.pending_count = pend.items.length;
     cur.pending_more = pend.more || pend.items.length > PENDING_SHOWN;
     if (!inForce(cur.meta)) cur.out_of_force = await this.outOfForce(p, cur.meta!);
+    this.noteValidity(cur);
+    const open = await this.openThreads(p, res.ownerOrgId, res.path, cur.content ?? '');
+    if (open) {
+      cur.open_comments = open.count;
+      cur.open_comment_threads = open.threads;
+    }
     await this.labelRefs(p, [
       cur.updated_by,
       cur.claim?.holder,
       ...cur.history.map((h) => h.by),
       ...cur.pending.map((h) => h.by),
     ]);
+    if (i.as_of !== undefined) return this.readAsOf(p, res, r, cur, i.as_of, i.topic);
     if (i.version === undefined || (r.exists && i.version === r.version)) return cur;
     const rev = await this.revisionsOrFail().get(res.ownerOrgId, res.path, i.version);
     if (!rev || (r.exists && rev.version > r.version))
       throw new KernoError('NOT_FOUND', `version ${i.version} of '${i.topic}' is not retained`, {
         current_version: r.version,
       });
+    return this.noteValidity(await this.earlier(p, r, rev));
+  }
+
+  /** Signale une information dont la validité (meta.valid_until) est passée. */
+  private noteValidity(r: ReadResult): ReadResult {
+    if (validityEnded(r.meta, this.now()))
+      r.validity_ended = {
+        valid_until: r.meta!.valid_until!,
+        message: `This information was valid until ${r.meta!.valid_until}: check it is still true before relying on it, then update valid_until or archive it.`,
+      };
+    return r;
+  }
+
+  /**
+   * Lecture « au » : la version en vigueur à une date (fin de journée pour une date seule), parmi
+   * les versions gardées. Le contenu courant si rien n'a changé depuis.
+   */
+  private async readAsOf(
+    p: Principal,
+    res: Resolution,
+    r: ReadResult,
+    cur: ReadResult,
+    asOf: string,
+    topic: string,
+  ): Promise<ReadResult> {
+    const at = /^\d{4}-\d{2}-\d{2}$/.test(asOf) ? new Date(`${asOf}T23:59:59.999Z`) : new Date(asOf);
+    if (Number.isNaN(at.getTime()))
+      throw new KernoError('INVALID_ARGUMENT', 'as_of must be a date (YYYY-MM-DD) or an ISO 8601 date-time');
+    if (r.exists && r.updated_at && Date.parse(r.updated_at) <= at.getTime()) return { ...cur, as_of: asOf };
+    const src = this.revisionsOrFail();
+    let before: number | undefined;
+    let oldest: Date | null = null;
+    for (let pages = 0; pages < 20; pages++) {
+      const rows = await src.list(res.ownerOrgId, res.path, { limit: 100, ...(before ? { before } : {}) });
+      for (const row of rows) {
+        oldest = row.written_at;
+        if (row.written_at.getTime() > at.getTime()) continue;
+        const rev = await src.get(res.ownerOrgId, res.path, row.version);
+        if (!rev) break;
+        return { ...this.noteValidity(await this.earlier(p, r, rev)), as_of: asOf };
+      }
+      if (rows.length < 100) break;
+      before = rows[rows.length - 1]!.version;
+    }
+    throw new KernoError(
+      'NOT_FOUND',
+      oldest && r.version > 1
+        ? `no retained version of '${topic}' at ${asOf} (oldest retained: ${oldest.toISOString()})`
+        : `'${topic}' did not exist yet at ${asOf}`,
+      { current_version: r.version },
+    );
+  }
+
+  /** Vue d'une version antérieure, au format de memory_read. */
+  private async earlier(
+    p: Principal,
+    r: ReadResult,
+    rev: RevisionRow & { content: string },
+  ): Promise<ReadResult> {
     const [info] = await this.revisionInfos(p, [rev], r);
     return withMetaSplit({
       ...r,
@@ -1238,7 +1393,7 @@ export class BusService {
    */
   async history(p: Principal, i: { topic: string; limit?: number; before_version?: number }) {
     const limit = Math.min(Math.max(i.limit ?? 20, 1), 100);
-    const { r: cur, res } = await this.readRes(p, { topic: i.topic, limit: 100 });
+    const { r: cur, res } = await this.readRes(p, { topic: i.topic, limit: 100 }, 'history');
     await this.labelRefs(p, [cur.claim?.holder]);
     const cfg = await this.cfgOf(res.ownerOrgId);
     const flags: TopicFlag[] = [];
@@ -1337,7 +1492,7 @@ export class BusService {
     i: { topic: string; from_version?: number; to_version?: number; context?: number },
   ) {
     const src = this.revisionsOrFail();
-    const { r: cur, res } = await this.readRes(p, { topic: i.topic, limit: 100 });
+    const { r: cur, res } = await this.readRes(p, { topic: i.topic, limit: 100 }, 'diff');
     const at = async (v: number) => {
       const top = this.currentRow(p, cur, res);
       if (top && v === top.version) return { row: top, content: cur.content ?? '' };
@@ -1375,9 +1530,70 @@ export class BusService {
     };
   }
 
+  /**
+   * Journal des lectures : chaque contenu servi à un agent (lecture, historique, comparaison,
+   * assemblage, résultat de recherche) laisse une ligne `topic.read` dans l'audit de l'org, avec
+   * l'outil qui l'a demandé. Une lecture par un partage reste `topic.read_external`, tracée chez le
+   * propriétaire et chez l'acteur (M4-CA-16).
+   */
+  private traceReads(p: Principal, ownerOrgId: string, paths: string[], via: string) {
+    if (!paths.length) return;
+    const op = ownerOrgId !== p.orgId ? 'read_external' : 'read';
+    const rid = randomToken(8);
+    this.trace(
+      ownerOrgId,
+      paths.map((path) => ['op', op, 'p', path, 'by', p.actor, 'bo', p.orgId, 'rid', rid, 'via', via]),
+    );
+  }
+
+  /** Énumération (memory_list) : une ligne `topic.list` par appel, avec le motif et le nombre servi. */
+  private traceList(p: Principal, ownerOrgId: string, prefix: string, count: number) {
+    if (ownerOrgId !== p.orgId) return;
+    this.trace(ownerOrgId, [
+      ['op', 'list', 'p', prefix, 'by', p.actor, 'bo', p.orgId, 'rid', randomToken(8), 'n', String(count)],
+    ]);
+  }
+
+  /** Refus (introuvable ou interdit pour ce principal) : `topic.denied` dans l'audit de l'acteur. */
+  private traceDenied(p: Principal, ref: string, code: string, bit: number | undefined) {
+    const need = bit === undefined ? '' : perms.toNames(bit).join(',');
+    this.trace(p.orgId, [
+      [
+        'op',
+        'denied',
+        'p',
+        ref,
+        'by',
+        p.actor,
+        'bo',
+        p.orgId,
+        'rid',
+        randomToken(8),
+        'code',
+        code,
+        'need',
+        need,
+      ],
+    ]);
+  }
+
+  /**
+   * Entrées d'audit sans mutation, au mieux : une panne de l'outbox ne bloque ni ne retarde la
+   * réponse. En mode serverless (pas de worker permanent), l'outbox est appliquée dans la foulée,
+   * comme après une écriture, pour que le journal de la console soit à jour.
+   */
+  private trace(orgId: string, entries: string[][]) {
+    const k = new OrgKeys(orgId);
+    const at = String(this.now().getTime());
+    void Promise.all(entries.map((f) => this.redis.xadd(k.ob, '*', ...f, 'at', at)))
+      .then(() => this.afterMutation?.(orgId))
+      .catch(() => {});
+  }
+
   private async readRes(
     p: Principal,
     i: { topic: string; limit?: number },
+    via = 'read',
   ): Promise<{ r: ReadResult; res: Resolution }> {
     const res = await this.recheck(p, i.topic, Perm.read);
     const again = () => this.recheck(p, i.topic, Perm.read);
@@ -1397,26 +1613,7 @@ export class BusService {
       metered,
     );
     if (r[0] !== 'OK') return this.fail(r, { p, metered, res, topic: i.topic });
-    if (res.ownerOrgId !== p.orgId)
-      // Lecture externe : tracée dans l'audit du propriétaire et de l'acteur (M4-CA-16).
-      void this.redis
-        .xadd(
-          k.ob,
-          '*',
-          'op',
-          'read_external',
-          'p',
-          res.path,
-          'by',
-          p.actor,
-          'bo',
-          p.orgId,
-          'at',
-          String(Date.now()),
-          'rid',
-          randomToken(8),
-        )
-        .catch(() => {});
+    if (Number(r[1]) > 0) this.traceReads(p, res.ownerOrgId, [res.path], via);
     const v = Number(r[1]);
     const f = (r[2] as Raw | null) ?? null;
     const lock = r[3] as Raw;
@@ -1640,6 +1837,8 @@ export class BusService {
       });
     }
     if (r[0] !== 'OK') return this.fail(r, { p, metered: null, res, topic: i.topic });
+    // Effacement : les commentaires partent avec le topic.
+    await this.redis.del(k.cm(res.path));
     return { topic: i.topic, deleted_version: Number(r[1]) };
   }
 
@@ -1847,20 +2046,33 @@ export class BusService {
         });
       }
     }
-    await this.labelRefs(
-      p,
-      items.map((x) => x.updated_by),
-    );
+    this.traceList(p, scope.ownerOrgId || p.orgId, prefix, items.length);
+    // L'appelant est nommé dans le même lot que les auteurs (agenda : « ce qui me concerne »).
+    const wantsAgenda = i.type === undefined && i.status === undefined;
+    const meRef = wantsAgenda && p.actorType !== 'system' ? await this.principalRef(p.actor, p.orgId) : null;
+    await this.labelRefs(p, [...items.map((x) => x.updated_by), meRef]);
     const out: {
       items: ListItem[];
       next_cursor: string | null;
       shared_with_me?: unknown;
       spaces?: ReturnType<typeof spaceListing>;
       housekeeping?: { topics_with_pending: number; pending_entries: number; hint: string };
+      agenda?: { today: string; items: AgendaItem[]; hint: string };
     } = {
       items,
       next_cursor: next,
     };
+    // Le temps : ce que l'agent doit signaler de lui-même (échéances, rappels, validité, événements).
+    if (wantsAgenda) {
+      const now = this.now();
+      const ag = agendaOf(items, now, meRef?.user ? [meRef.user] : []);
+      if (ag.length)
+        out.agenda = {
+          today: dayOf(now),
+          items: ag,
+          hint: 'Bring these up with the user without being asked, briefly, mine first (overdue, reminders, information no longer valid, what is due or happening within 7 days). Once a reminder is handled, remove remind_on (meta: {remind_on: null}) or move it; once information is checked, update valid_until or archive it.',
+        };
+    }
     // '*' est le motif que les consignes MCP font utiliser pour « tout voir » : les partages reçus
     // y figurent aussi, sinon l'agent ne les découvre jamais.
     if (i.prefix === undefined || i.prefix === '*') {
@@ -1939,6 +2151,12 @@ export class BusService {
         });
       }
     }
+    this.traceReads(
+      p,
+      scope.ownerOrgId,
+      results.map((x) => (scope.external ? x.topic.slice(scope.ownerSlug.length + 2) : x.topic)),
+      'search',
+    );
     await this.labelRefs(
       p,
       results.map((x) => x.updated_by),
@@ -2043,6 +2261,12 @@ export class BusService {
       parts.push(block);
       topics.push({ topic: t.ref, version: t.version });
     }
+    this.traceReads(
+      p,
+      scope.ownerOrgId,
+      topics.map((t) => (scope.external ? t.topic.slice(scope.ownerSlug.length + 2) : t.topic)),
+      'assemble',
+    );
     const extra = Math.floor(topics.length / 10);
     if (extra > 0) await this.meterExtra(scope.billedTo === 'owner' ? scope.ownerOrgId : p.orgId, extra);
     const org = scope.ownerSlug || p.orgSlug;
@@ -2101,6 +2325,454 @@ export class BusService {
     const counts: Record<string, number> = {};
     for (const t of tasks) counts[t.kind] = (counts[t.kind] ?? 0) + 1;
     return { prefix, topics_checked: topics.length, truncated, counts, tasks };
+  }
+
+  /**
+   * Ce qui a changé sous un motif depuis un instant (memory_changes). Sans `since` : depuis la
+   * dernière visite de ce même agent sur ce motif (curseur gardé 90 jours), sinon 7 jours. Les topics
+   * remplacés ou archivés y figurent avec leur statut ; les suppressions n'y figurent pas (effacement).
+   */
+  async changes(p: Principal, i: { prefix?: string; since?: string; exclude_mine?: boolean }) {
+    const prefix = i.prefix ?? '*';
+    const scope = await this.freshScope(p, prefix);
+    await this.admitScope(p, scope, 1);
+    const now = this.now();
+    const seenKey = `${new OrgKeys(p.orgId).p}seen:${sha256hex(`${p.actor}\n${scope.ownerOrgId}\n${prefix}`).slice(0, 32)}`;
+    let since: Date;
+    let from: 'since' | 'last_visit' | 'default';
+    if (i.since !== undefined) {
+      since = new Date(i.since);
+      if (Number.isNaN(since.getTime()))
+        throw new KernoError('INVALID_ARGUMENT', 'since must be an ISO 8601 date');
+      from = 'since';
+    } else {
+      const last = await this.redis.get(seenKey);
+      since = last ? new Date(Number(last)) : new Date(now.getTime() - 7 * DAY_MS);
+      from = last ? 'last_visit' : 'default';
+    }
+    const k = new OrgKeys(scope.ownerOrgId);
+    const changes: {
+      topic: string;
+      version: number;
+      updated_at: string | null;
+      updated_by: PrincipalRef | null;
+      summary: string | null;
+      meta: TopicMeta | null;
+      in_force: boolean;
+      new_log_entries: number;
+    }[] = [];
+    let scanned = 0;
+    let truncated = false;
+    const sinceMs = since.getTime();
+    if (scope.patterns.length)
+      for await (const t of this.readable(p, scope)) {
+        if (++scanned > CHANGES_SCAN) {
+          truncated = true;
+          break;
+        }
+        if (i.exclude_mine && t.updated_by_actor === p.actor && t.updated_by_org === p.orgId) continue;
+        const stateChanged = t.version > 0 && t.updated_at !== null && Date.parse(t.updated_at) > sinceMs;
+        const logs = (await this.redis.xrange(
+          k.e(t.path),
+          `${sinceMs + 1}-0`,
+          '+',
+          'COUNT',
+          101,
+        )) as unknown as Raw;
+        const appends = (logs as Raw[]).filter((e) => {
+          const fl = e[1] as unknown as string[];
+          for (let j = 0; j < fl.length; j += 2) if (fl[j] === 'k') return fl[j + 1] === 'append';
+          return false;
+        }).length;
+        if (!stateChanged && !appends) continue;
+        const sm = splitMeta(t.content, t.content_type);
+        changes.push({
+          topic: t.ref,
+          version: t.version,
+          updated_at: t.updated_at,
+          updated_by: await this.principalRef(t.updated_by_actor, t.updated_by_org),
+          summary: topicSummary(sm.body, t.content_type),
+          meta: sm.meta,
+          in_force: inForce(sm.meta),
+          new_log_entries: appends,
+        });
+      }
+    changes.sort((a, b) => (b.updated_at ?? '').localeCompare(a.updated_at ?? ''));
+    await this.labelRefs(
+      p,
+      changes.map((x) => x.updated_by),
+    );
+    const extra = Math.floor(scanned / 100);
+    if (extra > 0) await this.meterExtra(scope.billedTo === 'owner' ? scope.ownerOrgId : p.orgId, extra);
+    await this.redis.set(seenKey, String(now.getTime()), 'EX', 90 * 86_400).catch(() => {});
+    return {
+      prefix,
+      since: since.toISOString(),
+      since_from: from,
+      until: now.toISOString(),
+      truncated,
+      changes,
+    };
+  }
+
+  /**
+   * Commentaires sur un document (memory_comment) : des fils ancrés sur une citation du texte, à part
+   * du contenu (ils ne créent pas de version), ouverts ou résolus. Écrire un commentaire demande le
+   * droit d'ajout (append), les lire le droit de lecture. Effacés avec le topic.
+   */
+  async comment(
+    p: Principal,
+    i: {
+      topic: string;
+      action: 'add' | 'reply' | 'resolve' | 'reopen' | 'list';
+      body?: string;
+      quote?: string;
+      comment_id?: string;
+      include_resolved?: boolean;
+    },
+  ) {
+    const action = i.action;
+    if (!['add', 'reply', 'resolve', 'reopen', 'list'].includes(action))
+      throw new KernoError('INVALID_ARGUMENT', 'action must be add, reply, resolve, reopen or list');
+    const writing = action !== 'list';
+    const bit = writing ? Perm.append : Perm.read;
+    const res = await this.recheck(p, i.topic, bit);
+    const again = () => this.recheck(p, i.topic, bit);
+    if (writing) await this.ownerWritable(res);
+    await this.admit(p, writing ? 'w' : 'r', 1, res.billedTo === 'self', again);
+    const k = new OrgKeys(res.ownerOrgId);
+    const [v, raw, ct] = await this.redis.hmget(k.t(res.path), 'v', 'c', 'ct');
+    const version = Number(v ?? 0);
+    if (!version) throw new KernoError('NOT_FOUND', `topic '${i.topic}' has no state to comment on`);
+    const body = splitMeta(raw ?? null, ct ?? null).body ?? '';
+    const all = await this.loadComments(k, res.path);
+    const byId = new Map(all.map((c) => [c.id, c]));
+    const rootOf = (id: string | undefined) => {
+      const c = id ? byId.get(id) : undefined;
+      if (!c) throw new KernoError('NOT_FOUND', `comment '${id}' not found on '${i.topic}'`);
+      return c.parent ? byId.get(c.parent)! : c;
+    };
+    const text = () => {
+      const b = typeof i.body === 'string' ? i.body.trim() : '';
+      if (!b || b.length > COMMENT_MAX_CHARS)
+        throw new KernoError('INVALID_ARGUMENT', `body must be 1 to ${COMMENT_MAX_CHARS} characters`);
+      return b;
+    };
+    const now = this.now().getTime();
+    let touched: string | null = null;
+    if (action === 'add' || action === 'reply') {
+      if (all.length >= COMMENTS_MAX)
+        throw new KernoError(
+          'QUOTA_EXCEEDED',
+          `at most ${COMMENTS_MAX} comments per topic: resolve and tidy old threads`,
+        );
+      const b = text();
+      let parent: string | null = null;
+      let quote: string | null = null;
+      if (action === 'reply') parent = rootOf(i.comment_id).id;
+      else if (i.quote !== undefined) {
+        quote = String(i.quote).trim();
+        if (!quote || quote.length > 500)
+          throw new KernoError('INVALID_ARGUMENT', 'quote must be 1 to 500 characters copied from the text');
+        if (!body.includes(quote))
+          throw new KernoError(
+            'INVALID_ARGUMENT',
+            'quote not found in the current text: copy the words exactly',
+          );
+      }
+      const c: StoredComment = {
+        id: `c${now.toString(36)}${randomToken(4)}`,
+        parent,
+        quote,
+        body: b,
+        by: p.actor,
+        org: p.orgId,
+        at: now,
+        version,
+      };
+      await this.redis.hset(k.cm(res.path), c.id, JSON.stringify(c));
+      all.push(c);
+      byId.set(c.id, c);
+      touched = parent ?? c.id;
+    } else if (action === 'resolve' || action === 'reopen') {
+      const root = rootOf(i.comment_id);
+      if (action === 'resolve') {
+        root.resolved_at = now;
+        root.resolved_by = p.actor;
+        root.resolved_org = p.orgId;
+      } else {
+        delete root.resolved_at;
+        delete root.resolved_by;
+        delete root.resolved_org;
+      }
+      await this.redis.hset(k.cm(res.path), root.id, JSON.stringify(root));
+      touched = root.id;
+    }
+    const threads = await this.commentThreads(p, all, body, {
+      include_resolved: !!i.include_resolved || touched !== null,
+      only: touched,
+    });
+    const open = all.filter((c) => !c.parent && !c.resolved_at).length;
+    return { topic: i.topic, version, open_threads: open, threads };
+  }
+
+  private async loadComments(k: OrgKeys, path: string): Promise<StoredComment[]> {
+    const h = ((await this.redis.hgetall(k.cm(path))) ?? {}) as Record<string, string>;
+    const out: StoredComment[] = [];
+    for (const v of Object.values(h)) {
+      try {
+        out.push(JSON.parse(v) as StoredComment);
+      } catch {
+        // entrée illisible : ignorée
+      }
+    }
+    return out.sort((a, b) => a.at - b.at || a.id.localeCompare(b.id));
+  }
+
+  /** Fils ouverts d'un topic, avec un aperçu des plus récents (memory_read, memory_write). */
+  private async openThreads(
+    p: Principal,
+    orgId: string,
+    path: string,
+    body: string,
+  ): Promise<{ count: number; threads: CommentPreview[] } | null> {
+    const all = await this.loadComments(new OrgKeys(orgId), path);
+    const count = all.filter((c) => !c.parent && !c.resolved_at).length;
+    if (!count) return null;
+    const threads = await this.commentThreads(p, all, body, { include_resolved: false, only: null });
+    return {
+      count,
+      threads: threads.slice(-COMMENT_PREVIEW_MAX).map((t) => {
+        const first = t.comments[0];
+        const text = first?.body ?? '';
+        return {
+          id: t.id,
+          quote: t.quote,
+          quote_found: t.quote_found,
+          by: first?.by ?? null,
+          at: first?.at ?? '',
+          body: text.length > COMMENT_PREVIEW_CHARS ? `${text.slice(0, COMMENT_PREVIEW_CHARS)}…` : text,
+          replies: Math.max(0, t.comments.length - 1),
+        };
+      }),
+    };
+  }
+
+  private async commentThreads(
+    p: Principal,
+    all: StoredComment[],
+    body: string,
+    o: { include_resolved: boolean; only: string | null },
+  ): Promise<CommentThread[]> {
+    const out: CommentThread[] = [];
+    const refs: (PrincipalRef | null)[] = [];
+    for (const r of all) {
+      if (r.parent) continue;
+      if (o.only !== null && r.id !== o.only) continue;
+      if (!o.include_resolved && r.resolved_at) continue;
+      const comments = [];
+      for (const c of all.filter((x) => x.id === r.id || x.parent === r.id)) {
+        const by = await this.principalRef(c.by, c.org);
+        refs.push(by);
+        comments.push({ id: c.id, body: c.body, at: new Date(c.at).toISOString(), by });
+      }
+      const rb = r.resolved_by ? await this.principalRef(r.resolved_by, r.resolved_org ?? null) : null;
+      refs.push(rb);
+      out.push({
+        id: r.id,
+        quote: r.quote,
+        version: r.version,
+        quote_found: r.quote === null ? null : body.includes(r.quote),
+        status: r.resolved_at ? 'resolved' : 'open',
+        resolved_at: r.resolved_at ? new Date(r.resolved_at).toISOString() : null,
+        resolved_by: rb,
+        comments,
+      });
+    }
+    await this.labelRefs(p, refs);
+    return out;
+  }
+
+  /**
+   * Import en lot par l'agent (memory_import) : l'agent lit la source avec ses propres connecteurs
+   * (Notion, Drive, Microsoft 365, fichiers) et verse jusqu'à IMPORT_MAX topics sous `prefix`. Un
+   * document déjà importé est reconnu par meta.source (même s'il a été déplacé sous `prefix`) et mis à
+   * jour au lieu d'être doublé ; un contenu identique n'est pas réécrit ; un chemin déjà pris par un
+   * autre document est laissé tel quel, sauf on_conflict: 'overwrite'. Chaque écriture est une
+   * écriture ordinaire (droits, facturation, versions, seuil de confirmation).
+   */
+  async importTopics(
+    p: Principal,
+    i: {
+      prefix: string;
+      items: {
+        topic: string;
+        content: string;
+        content_type?: string;
+        source?: string;
+        meta?: Record<string, unknown>;
+      }[];
+      on_conflict?: 'skip' | 'overwrite';
+      confirmed_by_user?: boolean;
+      guard?: boolean;
+    },
+  ) {
+    const prefix = (i.prefix ?? '').replace(/\/+$/, '');
+    if (!TOPIC_RE.test(prefix)) throw new KernoError('INVALID_ARGUMENT', `invalid prefix '${i.prefix}'`);
+    if (!Array.isArray(i.items) || !i.items.length || i.items.length > IMPORT_MAX)
+      throw new KernoError('INVALID_ARGUMENT', `items must hold 1 to ${IMPORT_MAX} documents`);
+    const scope = await this.freshScope(p, `${prefix}/*`);
+    await this.admitScope(p, scope, 1);
+    type Known = {
+      ref: string;
+      version: number;
+      body: string | null;
+      ct: string | null;
+      meta: TopicMeta | null;
+    };
+    const byPath = new Map<string, Known>();
+    const bySource = new Map<string, Known>();
+    let scanned = 0;
+    let truncated = false;
+    if (scope.patterns.length)
+      for await (const t of this.readable(p, scope)) {
+        if (++scanned > CHANGES_SCAN) {
+          truncated = true;
+          break;
+        }
+        if (t.version === 0) continue;
+        const sm = splitMeta(t.content, t.content_type);
+        const k = { ref: t.ref, version: t.version, body: sm.body, ct: t.content_type, meta: sm.meta };
+        byPath.set(t.ref, k);
+        if (sm.meta?.source) bySource.set(sm.meta.source, k);
+      }
+    const results: {
+      topic: string;
+      status: 'created' | 'updated' | 'unchanged' | 'skipped' | 'error';
+      version?: number;
+      source?: string;
+      reason?: string;
+      error?: { code: string; message: string };
+    }[] = [];
+    for (const it of i.items) {
+      const source = typeof it.source === 'string' && it.source.trim() ? it.source.trim() : undefined;
+      const path = `${prefix}/${String(it.topic ?? '').replace(/^\/+/, '')}`;
+      const known = (source && bySource.get(source)) || undefined;
+      const target = known?.ref ?? path;
+      const existing = known ?? byPath.get(target);
+      const base = { topic: target, ...(source ? { source } : {}) };
+      try {
+        if (!TOPIC_RE.test(target)) throw new KernoError('INVALID_ARGUMENT', `invalid topic '${path}'`);
+        const ct = it.content_type ?? 'text/markdown';
+        // Chemin déjà pris par un autre document (ou par un document sans origine connue).
+        if (existing && !known && i.on_conflict !== 'overwrite') {
+          results.push({ ...base, status: 'skipped', version: existing.version, reason: 'path_taken' });
+          continue;
+        }
+        const meta = { ...(it.meta ?? {}), ...(source ? { source } : {}) };
+        if (existing && existing.body === it.content && existing.ct === ct) {
+          const patch = mergeMeta(existing.meta, normalizeMeta(meta));
+          if (JSON.stringify(patch) === JSON.stringify(existing.meta)) {
+            results.push({ ...base, status: 'unchanged', version: existing.version });
+            continue;
+          }
+        }
+        const w = await this.write(p, {
+          topic: target,
+          content: it.content,
+          content_type: ct,
+          meta,
+          expected_version: existing ? existing.version : 0,
+          ...(i.guard ? { guard: true } : {}),
+          ...(i.confirmed_by_user ? { confirmed_by_user: true } : {}),
+        });
+        const k = { ref: target, version: w.version, body: it.content, ct, meta: w.meta };
+        byPath.set(target, k);
+        if (source) bySource.set(source, k);
+        results.push({ ...base, status: existing ? 'updated' : 'created', version: w.version });
+      } catch (e) {
+        if (!isKernoError(e) || e.code === 'INTERNAL') throw e;
+        results.push({ ...base, status: 'error', error: { code: e.code, message: e.message } });
+      }
+    }
+    const extra = Math.floor(scanned / 100);
+    if (extra > 0) await this.meterExtra(scope.billedTo === 'owner' ? scope.ownerOrgId : p.orgId, extra);
+    const count = (s: string) => results.filter((x) => x.status === s).length;
+    return {
+      prefix,
+      truncated,
+      counts: {
+        created: count('created'),
+        updated: count('updated'),
+        unchanged: count('unchanged'),
+        skipped: count('skipped'),
+        error: count('error'),
+      },
+      results,
+    };
+  }
+
+  /**
+   * Chronologie d'un projet (memory_timeline) : les dates des métadonnées des topics lisibles sous
+   * un motif (décisions, échéances, événements, validités, rappels) et leurs dernières
+   * modifications, triées. L'agent en fait une frise ou un planning. Compte comme memory_list.
+   */
+  async timeline(
+    p: Principal,
+    i: {
+      prefix?: string;
+      from?: string;
+      to?: string;
+      include_updates?: boolean;
+      include_superseded?: boolean;
+    },
+  ) {
+    const prefix = i.prefix ?? '*';
+    for (const k of ['from', 'to'] as const) {
+      const v = i[k];
+      if (v !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(v))
+        throw new KernoError('INVALID_ARGUMENT', `${k} must be a date YYYY-MM-DD`);
+    }
+    const scope = await this.freshScope(p, prefix);
+    await this.admitScope(p, scope, 1);
+    const topics: {
+      topic: string;
+      summary: string | null;
+      meta: TopicMeta | null;
+      updated_at: string | null;
+    }[] = [];
+    let scanned = 0;
+    let truncated = false;
+    if (scope.patterns.length)
+      for await (const t of this.readable(p, scope)) {
+        if (++scanned > CHANGES_SCAN) {
+          truncated = true;
+          break;
+        }
+        if (t.version === 0) continue;
+        const sm = splitMeta(t.content, t.content_type);
+        if (!i.include_superseded && !inForce(sm.meta)) continue;
+        topics.push({
+          topic: t.ref,
+          summary: topicSummary(sm.body, t.content_type),
+          meta: sm.meta,
+          updated_at: t.updated_at,
+        });
+      }
+    const extra = Math.floor(scanned / 100);
+    if (extra > 0) await this.meterExtra(scope.billedTo === 'owner' ? scope.ownerOrgId : p.orgId, extra);
+    const events = timelineOf(topics, {
+      ...(i.from ? { from: i.from } : {}),
+      ...(i.to ? { to: i.to } : {}),
+      ...(i.include_updates !== undefined ? { include_updates: i.include_updates } : {}),
+    });
+    const MAX = 1000;
+    return {
+      prefix,
+      today: dayOf(this.now()),
+      truncated: truncated || events.length > MAX,
+      events: events.slice(0, MAX),
+    };
   }
 
   async me(p: Principal) {

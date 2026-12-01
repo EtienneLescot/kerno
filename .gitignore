@@ -14,3 +14,5 @@ plan.json
 dump.rdb
 infra/terraform/budget/.build/
 journey-out
+.host-env/
+host.json

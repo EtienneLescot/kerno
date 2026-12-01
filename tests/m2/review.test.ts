@@ -89,3 +89,37 @@ describe('memory_review et housekeeping', () => {
     expect((await h.bus.read(p, { topic: 'p/notes' })).version).toBe(1);
   });
 });
+
+describe('memory_changes (brique 6)', () => {
+  it('liste ce qui a changé depuis la dernière visite de ce même agent', async () => {
+    const org = h.org();
+    const me = await h.key(org);
+    const tom = await h.key(org);
+    await h.bus.write(me.p, { topic: 'p/a', content: '# A' });
+    const first = await h.bus.changes(me.p, { prefix: 'p/*' });
+    expect(first.since_from).toBe('default');
+    expect(first.changes.map((x) => x.topic)).toEqual(['p/a']);
+
+    const again = await h.bus.changes(me.p, { prefix: 'p/*' });
+    expect(again.since_from).toBe('last_visit');
+    expect(again.changes).toEqual([]);
+
+    await new Promise((r) => setTimeout(r, 5));
+    await h.bus.write(tom.p, { topic: 'p/b', content: '# B par Tom', meta: { type: 'decision' } });
+    await h.bus.append(tom.p, { topic: 'p/a', entry: 'note de Tom' });
+    await h.bus.write(tom.p, { topic: 'p/c', content: '# C', supersedes: ['p/b'] });
+    const next = await h.bus.changes(me.p, { prefix: 'p/*' });
+    const byTopic = Object.fromEntries(next.changes.map((x) => [x.topic, x]));
+    expect(Object.keys(byTopic).sort()).toEqual(['p/a', 'p/b', 'p/c']);
+    expect(byTopic['p/a']?.new_log_entries).toBe(1);
+    expect(byTopic['p/b']?.in_force).toBe(false);
+    expect(byTopic['p/c']?.summary).toBe('C');
+
+    // un autre agent a son propre curseur ; exclude_mine retire ses propres écritures
+    const mine = await h.bus.changes(tom.p, { prefix: 'p/*', exclude_mine: true });
+    expect(mine.changes.map((x) => x.topic)).toEqual(['p/a']);
+    expect(await h.bus.changes(me.p, { prefix: 'p/*', since: 'hier' }).catch((e) => e.code)).toBe(
+      'INVALID_ARGUMENT',
+    );
+  });
+});

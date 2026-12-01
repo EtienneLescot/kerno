@@ -32,6 +32,9 @@ const ACTIONS: Record<string, string> = {
   claim_renew: 'topic.claim_renew',
   release: 'topic.release',
   read_external: 'topic.read_external',
+  read: 'topic.read',
+  list: 'topic.list',
+  denied: 'topic.denied',
 };
 
 function actor(by: string | undefined): { type: AuditRow['actor_type']; id: string | null } {
@@ -264,6 +267,10 @@ export class Persister {
             if (f.op === 'append') details.entry_id = f.id;
             if (f.forced === '1') details.forced = true;
             if (f.drift === '1') details.drift = true;
+            if (f.via) details.via = f.via;
+            if (f.n !== undefined) details.count = Number(f.n);
+            if (f.code) details.code = f.code;
+            if (f.need) details.required = f.need.split(',');
             audit.push({
               org_id: orgId,
               occurred_at: at,
@@ -274,7 +281,7 @@ export class Persister {
               resource: p,
               topic_version: v && v > 0 ? v : null,
               content_sha256: f.h ? Buffer.from(f.h, 'hex') : null,
-              outcome: 'success',
+              outcome: f.op === 'denied' ? 'denied' : 'success',
               request_id: f.rid ?? null,
               details,
             });

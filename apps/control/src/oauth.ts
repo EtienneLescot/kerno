@@ -68,6 +68,25 @@ export const ACCESS_LEVELS: Record<'write' | 'read', ScopeInput[]> = {
   read: [{ pattern: '*', perms: ['read'] }],
 };
 
+/**
+ * Famille d'assistant d'un client OAuth, pour la mesure d'usage : le nom déclaré par le client est
+ * libre, seule une famille connue est transmise (jamais le nom ni l'URL du client).
+ */
+const AGENT_FAMILIES: [string, RegExp][] = [
+  ['claude', /claude|anthropic/i],
+  ['chatgpt', /chatgpt|openai|codex/i],
+  ['gemini', /gemini|antigravity|google/i],
+  ['cursor', /cursor/i],
+  ['vscode', /vs ?code|visual studio|copilot/i],
+  ['windsurf', /windsurf|codeium/i],
+  ['mistral', /mistral|le ?chat/i],
+  ['meta', /\bmeta\b|muse/i],
+];
+export function agentFamily(name: string, clientId = ''): string {
+  for (const [family, re] of AGENT_FAMILIES) if (re.test(name) || re.test(clientId)) return family;
+  return 'other';
+}
+
 // ------------------------------------------------------------------ validation
 
 const LOOPBACK = new Set(['localhost', '127.0.0.1', '[::1]']);
@@ -784,7 +803,32 @@ export class OAuthServer {
       );
     });
     await this.syncSpaces({ ...g, client_name: cl.client_name });
+    await this.measureConnection(g, cl).catch(() => {});
     return this.issue(g.id);
+  }
+
+  /** Mesure d'usage : assistant branché (famille seulement) et s'il s'agit du premier de la personne. */
+  private async measureConnection(
+    g: { id: string; user_id: string; org_id: string; scopes: ScopeInput[] },
+    cl: ClientRow,
+  ) {
+    const prev = await this.q((c) =>
+      c.query(
+        'SELECT 1 FROM kerno.oauth_grants WHERE user_id = $1 AND id <> $2 AND api_key_id IS NOT NULL LIMIT 1',
+        [g.user_id, g.id],
+      ),
+    );
+    const write = g.scopes.some((s) => !Array.isArray(s.perms) || s.perms.includes('write'));
+    this.o.cp.emit(
+      'agent_connected',
+      g.org_id,
+      {
+        agent: agentFamily(cl.client_name, cl.client_id),
+        first: !prev.rowCount,
+        access: write ? 'write' : 'read',
+      },
+      g.user_id,
+    );
   }
 
   /**

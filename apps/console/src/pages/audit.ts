@@ -17,6 +17,9 @@ const ACTIONS_FR = {
   'topic.release': 'a libéré',
   'topic.expire': 'a vu expirer',
   'topic.read_external': 'a lu, par un partage,',
+  'topic.read': 'a lu',
+  'topic.list': 'a listé',
+  'topic.denied': 'a tenté d’accéder à',
   'apikey.create': 'a créé une clé',
   'apikey.revoke': 'a révoqué une clé',
   'apikey.rotate': 'a remplacé une clé',
@@ -66,6 +69,9 @@ const ACTIONS_EN: Record<keyof typeof ACTIONS_FR, string> = {
   'topic.release': 'released',
   'topic.expire': 'saw the claim expire on',
   'topic.read_external': 'read, through a share,',
+  'topic.read': 'read',
+  'topic.list': 'listed',
+  'topic.denied': 'tried to access',
   'apikey.create': 'created a key',
   'apikey.revoke': 'revoked a key',
   'apikey.rotate': 'replaced a key',
@@ -112,6 +118,13 @@ const OUTCOME: Record<string, Pair<string>> = {
   denied: { fr: 'refusé', en: 'denied' },
   conflict: { fr: 'conflit', en: 'conflict' },
   error: { fr: 'erreur', en: 'error' },
+};
+/** Outil MCP qui a servi une lecture (memory_read par défaut, non affiché). */
+const VIA: Record<string, Pair<string>> = {
+  history: { fr: 'historique', en: 'history' },
+  diff: { fr: 'comparaison', en: 'diff' },
+  assemble: { fr: 'assemblage', en: 'assemble' },
+  search: { fr: 'recherche', en: 'search' },
 };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -173,6 +186,10 @@ export function auditSentence(x: any, keys: any[] = []): Child {
   return [
     verb ?? h('code', {}, x.action),
     res ? [' ', h('code', {}, res)] : null,
+    VIA[x.details?.via] ? h('span', { class: 'tag' }, tr(VIA[x.details.via]!)) : null,
+    x.action === 'topic.list' && typeof x.details?.count === 'number'
+      ? h('span', { class: 'tag' }, tr({ fr: `${x.details.count} sujets`, en: `${x.details.count} topics` }))
+      : null,
     x.outcome && x.outcome !== 'success'
       ? h('span', { class: 'tag warn' }, OUTCOME[x.outcome] ? tr(OUTCOME[x.outcome]!) : x.outcome)
       : null,
@@ -239,6 +256,11 @@ export async function auditPage(o: Org): Promise<Child[]> {
           [
             ['', tr({ fr: 'Tous', en: 'All' })],
             ...members.map((m): [string, string] => [m.user_id, m.email]),
+            // Une clé = un assistant ou un outil : ce que chacun a lu, écrit ou s'est vu refuser.
+            ...keys.map((k): [string, string] => [
+              k.key_id,
+              tr({ fr: `Clé : ${k.name}`, en: `Key: ${k.name}` }),
+            ]),
           ],
           q.get('actor') ?? '',
         ),

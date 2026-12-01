@@ -159,6 +159,21 @@
           "type": "string",
           "format": "date"
         },
+        "valid_until": {
+          "type": "string",
+          "format": "date",
+          "description": "Date until which this information holds (e.g. a price, a policy, a contact): after it, the topic is flagged validity_ended and listed in the agenda as to be checked."
+        },
+        "remind_on": {
+          "type": "string",
+          "format": "date",
+          "description": "Date on which to bring this topic up with the user (reminder). Remove it (null) once handled."
+        },
+        "event_on": {
+          "type": "string",
+          "format": "date",
+          "description": "Date of the meeting or event this topic is about."
+        },
         "tags": {
           "type": "array",
           "items": {
@@ -176,6 +191,10 @@
         },
         "consolidated_through": {
           "type": "string"
+        },
+        "source": {
+          "type": "string",
+          "description": "Where an imported document comes from (URL or id at the origin): memory_import uses it to update the same topic instead of duplicating it."
         }
       }
     }
@@ -250,6 +269,21 @@
                 "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
                 "description": "Date a decision was taken, YYYY-MM-DD."
               },
+              "valid_until": {
+                "type": ["string", "null"],
+                "description": "Date until which this information holds (e.g. a price, a policy, a contact): after it, the topic is flagged validity_ended and listed in the agenda as to be checked. YYYY-MM-DD; null removes it.",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              "remind_on": {
+                "type": ["string", "null"],
+                "description": "Date on which to bring this topic up with the user (reminder), YYYY-MM-DD. Set it to null once handled.",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              "event_on": {
+                "type": ["string", "null"],
+                "description": "Date of the meeting or event this topic is about, YYYY-MM-DD.",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
               "tags": {
                 "type": ["array", "null"],
                 "maxItems": 20,
@@ -258,6 +292,11 @@
                   "minLength": 1,
                   "maxLength": 50
                 }
+              },
+              "source": {
+                "type": ["string", "null"],
+                "maxLength": 2000,
+                "description": "Origin of an imported document (URL or id)."
               }
             },
             "additionalProperties": false
@@ -325,6 +364,50 @@
                 }
               }
             }
+          },
+          "open_comments": {
+            "type": "integer",
+            "description": "Open comment threads left on the topic after this write."
+          },
+          "comments_hint": {
+            "type": "string"
+          },
+          "open_comment_threads": {
+            "type": "array",
+            "description": "The most recent open threads (at most 5): quote, author, first comment (truncated), number of replies. Mention those addressed to the user before changing the document.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "quote": {
+                  "type": ["string", "null"]
+                },
+                "quote_found": {
+                  "type": ["boolean", "null"]
+                },
+                "by": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/$defs/principal"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "at": {
+                  "type": "string"
+                },
+                "body": {
+                  "type": "string"
+                },
+                "replies": {
+                  "type": "integer"
+                }
+              }
+            }
           }
         }
       },
@@ -339,7 +422,7 @@
     {
       "name": "memory_read",
       "title": "Read topic",
-      "description": "Recall from Kerno, the shared, versioned knowledge base of the user's team and partners: read the current state of a topic (a living document: decision, spec, status, convention): content, meta, version and active claim. Pass version to read an earlier retained version (see memory_history), e.g. to show or restore it. The answer is the state in force (content, meta); log entries not yet consolidated come apart under pending. The raw log (history) is only returned with include_log, limit or history_before.",
+      "description": "Recall from Kerno, the shared, versioned knowledge base of the user's team and partners: read the current state of a topic (a living document: decision, spec, status, convention): content, meta, version and active claim. Pass version to read an earlier retained version (see memory_history), e.g. to show or restore it. The answer is the state in force (content, meta); log entries not yet consolidated come apart under pending. The raw log (history) is only returned with include_log, limit or history_before. Pass as_of to read the state in force at a past date. When meta.valid_until has passed, validity_ended says the information must be checked before relying on it.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -365,6 +448,11 @@
           "include_log": {
             "type": "boolean",
             "description": "Also return the raw log (history: past writes and log entries, consolidated or not). Only to check or undo something: raw entries may be outdated, answer from the state."
+          },
+          "as_of": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}(T.+)?$",
+            "description": "Read the state as it was at this date (YYYY-MM-DD, end of that day) or date-time, among retained versions: 'what had we decided on 1 October'. as_of is returned with the version served."
           }
         },
         "required": ["topic"],
@@ -513,6 +601,62 @@
                 "type": "string"
               }
             }
+          },
+          "as_of": {
+            "type": "string"
+          },
+          "validity_ended": {
+            "type": "object",
+            "properties": {
+              "valid_until": {
+                "type": "string",
+                "format": "date"
+              },
+              "message": {
+                "type": "string"
+              }
+            }
+          },
+          "open_comments": {
+            "type": "integer",
+            "description": "Open comment threads on this topic: read them with memory_comment action 'list'."
+          },
+          "open_comment_threads": {
+            "type": "array",
+            "description": "The most recent open threads (at most 5): quote, author, first comment (truncated), number of replies. Mention those addressed to the user before changing the document.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "quote": {
+                  "type": ["string", "null"]
+                },
+                "quote_found": {
+                  "type": ["boolean", "null"]
+                },
+                "by": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/$defs/principal"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "at": {
+                  "type": "string"
+                },
+                "body": {
+                  "type": "string"
+                },
+                "replies": {
+                  "type": "integer"
+                }
+              }
+            }
           }
         }
       },
@@ -567,6 +711,139 @@
       },
       "annotations": {
         "title": "Append to topic log",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "memory_comment",
+      "title": "Comment on a document",
+      "description": "Discuss a document without rewriting it: add a comment anchored on a quote copied exactly from its text (or on the whole document), reply in a thread, resolve or reopen a thread, or list threads. Comments live apart from the content: they create no version of the document and follow its access rights (append to comment, read to list). memory_read returns open_comments when threads are open. Returns the threads concerned, with authors.",
+      "inputSchema": {
+        "type": "object",
+        "required": ["topic", "action"],
+        "properties": {
+          "topic": {
+            "$ref": "#/$defs/topic"
+          },
+          "action": {
+            "type": "string",
+            "enum": ["add", "reply", "resolve", "reopen", "list"],
+            "description": "add: new thread; reply: answer in a thread (comment_id); resolve / reopen: close or reopen a thread (comment_id); list: open threads (all with include_resolved)."
+          },
+          "body": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000,
+            "description": "Comment text (add, reply)."
+          },
+          "quote": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "description": "Words copied exactly from the current text that the comment is about (add). Omit to comment on the whole document."
+          },
+          "comment_id": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "Thread or comment id (reply, resolve, reopen)."
+          },
+          "include_resolved": {
+            "type": "boolean",
+            "description": "list: also return resolved threads."
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": ["topic", "version", "open_threads", "threads"],
+        "properties": {
+          "topic": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer"
+          },
+          "open_threads": {
+            "type": "integer"
+          },
+          "threads": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["id", "status", "comments"],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "quote": {
+                  "type": ["string", "null"]
+                },
+                "version": {
+                  "type": "integer",
+                  "description": "Version of the document when the thread was opened."
+                },
+                "quote_found": {
+                  "type": ["boolean", "null"],
+                  "description": "Whether the quote is still in the current text."
+                },
+                "status": {
+                  "type": "string",
+                  "enum": ["open", "resolved"]
+                },
+                "resolved_at": {
+                  "type": ["string", "null"],
+                  "format": "date-time"
+                },
+                "resolved_by": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/$defs/principal"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "comments": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": ["id", "body", "at"],
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "body": {
+                        "type": "string"
+                      },
+                      "at": {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      "by": {
+                        "oneOf": [
+                          {
+                            "$ref": "#/$defs/principal"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "annotations": {
+        "title": "Comment on a document",
         "readOnlyHint": false,
         "destructiveHint": false,
         "idempotentHint": false,
@@ -672,7 +949,7 @@
     {
       "name": "memory_list",
       "title": "List topics",
-      "description": "See what is in Kerno, the shared knowledge base of the user's team and partner organizations: list topics you can access under a pattern ('project-x/*', '@partner/shared/*', '*'), each with a one-line summary (first line of its content), its type and status (meta), version, date and last author. Filter with type and status to build a task board or a decision register. Paths without prefix are in the default space. With no prefix or '*', also returns the namespaces other organizations share with you (shared_with_me) and, for a connector, the other spaces the user belongs to (spaces): list one with '@<slug>/*' and address its topics as '@<slug>/<path>'. To find topics by what they contain, use memory_search.",
+      "description": "See what is in Kerno, the shared knowledge base of the user's team and partner organizations: list topics you can access under a pattern ('project-x/*', '@partner/shared/*', '*'), each with a one-line summary (first line of its content), its type and status (meta), version, date and last author. Filter with type and status to build a task board or a decision register. Paths without prefix are in the default space. With no prefix or '*', also returns the namespaces other organizations share with you (shared_with_me) and, for a connector, the other spaces the user belongs to (spaces): list one with '@<slug>/*' and address its topics as '@<slug>/<path>'. To find topics by what they contain, use memory_search. Also returns an agenda of what is overdue, due soon, to be reminded, no longer valid or happening soon: bring it up with the user.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -838,6 +1115,62 @@
               },
               "hint": {
                 "type": "string"
+              }
+            }
+          },
+          "agenda": {
+            "type": "object",
+            "description": "Present when topics on this page have dates to bring up: overdue or soon due tasks, reminders, information no longer valid or about to expire, events within 7 days. Mention them to the user without being asked, mine first.",
+            "properties": {
+              "today": {
+                "type": "string",
+                "format": "date"
+              },
+              "hint": {
+                "type": "string"
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["topic", "kind", "date", "mine"],
+                  "properties": {
+                    "topic": {
+                      "type": "string"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "overdue",
+                        "due_soon",
+                        "reminder",
+                        "validity_ended",
+                        "validity_ends_soon",
+                        "event_soon"
+                      ]
+                    },
+                    "date": {
+                      "type": "string",
+                      "format": "date"
+                    },
+                    "summary": {
+                      "type": ["string", "null"]
+                    },
+                    "type": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "owner": {
+                      "type": "string"
+                    },
+                    "mine": {
+                      "type": "boolean",
+                      "description": "meta.owner is the user"
+                    }
+                  }
+                }
               }
             }
           }
@@ -1344,6 +1677,328 @@
       "annotations": {
         "title": "Find what to tidy",
         "readOnlyHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "memory_changes",
+      "title": "What changed since last time",
+      "description": "See what changed in Kerno under a pattern since a date, or, without since, since your last call on that pattern (else the last 7 days): topics written (with author and summary), new log entries, topics replaced or archived. Use it at the start of a session on a shared project to tell the user what teammates or other tools changed (\"since yesterday, Tom updated two decisions\"), then memory_read what matters. Deleted topics are not listed. Checks at most 2000 topics.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "prefix": {
+            "$ref": "#/$defs/pattern"
+          },
+          "since": {
+            "type": "string",
+            "format": "date-time",
+            "description": "ISO 8601 date. Omit to get what changed since your last call on this pattern."
+          },
+          "exclude_mine": {
+            "type": "boolean",
+            "description": "Leave out topics whose last change was made with this same key or connector."
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": ["prefix", "since", "since_from", "until", "truncated", "changes"],
+        "properties": {
+          "prefix": {
+            "type": "string"
+          },
+          "since": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "since_from": {
+            "type": "string",
+            "enum": ["since", "last_visit", "default"]
+          },
+          "until": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "truncated": {
+            "type": "boolean"
+          },
+          "changes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["topic", "version", "in_force", "new_log_entries"],
+              "properties": {
+                "topic": {
+                  "type": "string"
+                },
+                "version": {
+                  "type": "integer"
+                },
+                "updated_at": {
+                  "type": ["string", "null"],
+                  "format": "date-time"
+                },
+                "updated_by": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/$defs/principal"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "summary": {
+                  "type": ["string", "null"]
+                },
+                "meta": {
+                  "$ref": "#/$defs/meta"
+                },
+                "in_force": {
+                  "type": "boolean"
+                },
+                "new_log_entries": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        }
+      },
+      "annotations": {
+        "title": "What changed since last time",
+        "readOnlyHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "memory_timeline",
+      "title": "Project timeline",
+      "description": "Get the dated events of a project in chronological order: decisions (decided_at), deadlines (due), meetings and events (event_on), validity ends (valid_until), reminders (remind_on) and, unless include_updates is false, the last change of each topic. Use it to show a timeline, a schedule or a roadmap, or to answer 'what happened in October'. Topics no longer in force are left out unless include_superseded. Checks at most 2000 topics.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "prefix": {
+            "$ref": "#/$defs/pattern"
+          },
+          "from": {
+            "type": "string",
+            "format": "date",
+            "description": "First day (YYYY-MM-DD), inclusive."
+          },
+          "to": {
+            "type": "string",
+            "format": "date",
+            "description": "Last day (YYYY-MM-DD), inclusive."
+          },
+          "include_updates": {
+            "type": "boolean",
+            "description": "Also list each topic's last change (default true)."
+          },
+          "include_superseded": {
+            "type": "boolean",
+            "description": "Also list topics replaced, archived, rejected or cancelled."
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": ["prefix", "today", "truncated", "events"],
+        "properties": {
+          "prefix": {
+            "type": "string"
+          },
+          "today": {
+            "type": "string",
+            "format": "date"
+          },
+          "truncated": {
+            "type": "boolean"
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["date", "kind", "topic", "in_force"],
+              "properties": {
+                "date": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": ["decided", "due", "event", "valid_until", "reminder", "updated"]
+                },
+                "topic": {
+                  "type": "string"
+                },
+                "summary": {
+                  "type": ["string", "null"]
+                },
+                "type": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "owner": {
+                  "type": "string"
+                },
+                "in_force": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        }
+      },
+      "annotations": {
+        "title": "Project timeline",
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "memory_import",
+      "title": "Import documents",
+      "description": "Bring documents from another tool into Kerno in batches: you read the source with your own connectors or files (Notion, Google Drive, Microsoft 365, an export, uploads), convert each document to Markdown and send up to 50 per call under prefix. A document already imported (same source) is updated in place instead of duplicated, identical content is left as is, a path already used by another document is skipped unless on_conflict is 'overwrite'. Returns what was created, updated, unchanged, skipped or failed. Safe to re-run. The kerno-import skill has the method.",
+      "inputSchema": {
+        "type": "object",
+        "required": ["prefix", "items"],
+        "properties": {
+          "prefix": {
+            "$ref": "#/$defs/topic",
+            "description": "Destination folder, e.g. 'notion' or 'acme/docs' (or '@<slug>/…' for another space)."
+          },
+          "items": {
+            "type": "array",
+            "description": "Documents to store, at most 50 per call.",
+            "minItems": 1,
+            "maxItems": 50,
+            "items": {
+              "type": "object",
+              "required": ["topic", "content"],
+              "properties": {
+                "topic": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 255,
+                  "description": "Path relative to prefix, e.g. 'clients/acme/kickoff'."
+                },
+                "content": {
+                  "type": "string",
+                  "description": "The document converted to Markdown (or plain text / JSON), first line a one-line summary."
+                },
+                "content_type": {
+                  "type": "string",
+                  "enum": ["text/markdown", "text/plain", "application/json"]
+                },
+                "source": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 2000,
+                  "description": "URL or id of the document at its origin (Notion page, Drive file, SharePoint item, file path). Always pass it: a later import updates the topic carrying the same source, even if it moved under prefix, instead of duplicating it."
+                },
+                "meta": {
+                  "type": "object",
+                  "description": "Type, status and dates when obvious (same fields as memory_write meta)."
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "on_conflict": {
+            "type": "string",
+            "enum": ["skip", "overwrite"],
+            "description": "When a path is already used by another document: skip it (default) or overwrite it (only after the user's yes)."
+          },
+          "confirmed_by_user": {
+            "type": "boolean",
+            "description": "The user explicitly agreed to large rewrites (see CONFIRMATION_REQUIRED)."
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": ["prefix", "truncated", "counts", "results"],
+        "properties": {
+          "prefix": {
+            "type": "string"
+          },
+          "truncated": {
+            "type": "boolean",
+            "description": "More than 2000 existing topics under prefix: duplicates beyond them are not detected."
+          },
+          "counts": {
+            "type": "object",
+            "properties": {
+              "created": {
+                "type": "integer"
+              },
+              "updated": {
+                "type": "integer"
+              },
+              "unchanged": {
+                "type": "integer"
+              },
+              "skipped": {
+                "type": "integer"
+              },
+              "error": {
+                "type": "integer"
+              }
+            }
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["topic", "status"],
+              "properties": {
+                "topic": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": ["created", "updated", "unchanged", "skipped", "error"]
+                },
+                "version": {
+                  "type": "integer"
+                },
+                "source": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": "string",
+                  "enum": ["path_taken"]
+                },
+                "error": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "annotations": {
+        "title": "Import documents",
+        "readOnlyHint": false,
+        "destructiveHint": true,
         "idempotentHint": true,
         "openWorldHint": false
       }

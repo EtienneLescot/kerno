@@ -17,6 +17,8 @@ export class OrgKeys {
   t = (path: string) => `${this.p}t:${this.path(path)}`;
   e = (path: string) => `${this.p}e:${this.path(path)}`;
   l = (path: string) => `${this.p}l:${this.path(path)}`;
+  /** Commentaires d'un topic (hash : id → JSON), à part du contenu et de ses versions. */
+  cm = (path: string) => `${this.p}cm:${this.path(path)}`;
   get idx() {
     return `${this.p}idx`;
   }

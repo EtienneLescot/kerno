@@ -75,6 +75,8 @@ export async function startControl(
     agentShares?: { secret: string; limits?: { perDay?: number; emailsPerDay?: number } };
     /** Invitations de membres par espace et par 24 h. */
     invitesPerDay?: number;
+    /** Compte créé (mesure d'usage). */
+    onUserCreated?: (userId: string, method: string) => void;
     /** Export complet d'un espace. */
     export?: OrgExportOptions;
     /** Crochet après création d'un espace (reçoit la boîte d'envoi du test). */
@@ -105,6 +107,7 @@ export async function startControl(
       onOrgChange: (orgId, action, d) => h.cp.membershipChanged(orgId, action, d),
       onEvent: (event, orgId, props) => h.cp.emit(event, orgId, props),
       ...(opts.invitesPerDay ? { invitesPerDay: opts.invitesPerDay } : {}),
+      ...(opts.onUserCreated ? { onUserCreated: opts.onUserCreated } : {}),
       ...(opts.allowedEmails ? { allowedEmails: opts.allowedEmails } : {}),
     },
     pool,

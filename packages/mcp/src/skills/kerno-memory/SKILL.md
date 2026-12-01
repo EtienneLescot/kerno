@@ -11,6 +11,16 @@ Kerno is the headless workspace the user installed: the shared, versioned data o
 
 - At the start of a conversation or task, call `memory_list` with `*` (or the project prefix, such as `acme/*`; each topic comes with a one-line summary) or `memory_search` with the subject's words, then `memory_read` or `memory_assemble` the topics that matter.
 - When the user asks what you remember, what was decided or what their preferences are, check Kerno before answering. Never reply that nothing is remembered without checking.
+- On a shared project, `memory_changes` with the project prefix tells you what changed since your last visit (by teammates or other tools): mention what matters in a line.
+- When the user asks what happened this week (or opens the first conversation of the week on a shared project), call `memory_changes` with `since` seven days ago and give a short summary: decisions taken, tasks done, documents changed, by whom, then what the agenda says is coming. Kerno counts and lists, you write the summary.
+- `memory_list` returns an `agenda` when something is dated: overdue or soon due tasks, reminders, information no longer valid, events within 7 days. Bring it up yourself at the start of a task, in a line or two, what concerns the user first (`mine`), without being asked.
+
+## Time
+
+- Date what has a date, in `meta`: `due` and `owner` for a task, `decided_at` for a decision, `event_on` for a meeting or event, `valid_until` for information that expires (a price, a contact, a rule "valid until 31 March"), `remind_on` when the user says "remind me". Dates are `YYYY-MM-DD`.
+- Once a reminder is handled, remove it (`meta: {"remind_on": null}`) or move it. When `memory_read` returns `validity_ended`, check the information with the user before relying on it, then update `valid_until` or archive the topic.
+- "What had we decided on 1 October?": `memory_read` with `as_of: "2026-10-01"` serves the version in force that day (among retained versions).
+- For a timeline, a schedule or a roadmap, `memory_timeline` with the project prefix gives its dated events in order; draw it the way the user needs.
 
 ## Save what lasts
 
@@ -23,13 +33,18 @@ Kerno is the headless workspace the user installed: the shared, versioned data o
 - Answer from the state (`content`, `meta`), never from raw log entries. `memory_read` lists entries not yet folded into the state under `pending`: they are raw notes, not facts. Fold what still holds into the state (the latest explicit statement wins) and pass `consolidated_through: "latest"` to `memory_write`, without asking the user; then say in one line what changed. The raw log stays available for undo (`include_log`).
 - When the user changes their mind, replace, don't pile up: rewrite the state, or write the new topic with `supersedes: [old topic]`. Replaced and archived topics are hidden from lists and searches; reading one returns `out_of_force` with the topic in force. The `kerno-consolidate` skill has the full method, including the few large changes that need the user's yes (`CONFIRMATION_REQUIRED`).
 
+## Discuss without rewriting
+
+- To comment on a document (a question, a remark, a review), use `memory_comment` with `action: "add"`, a `quote` copied exactly from the text, and the `body`. Reply in a thread with `action: "reply"`, close it with `resolve` once settled.
+- When `memory_read` returns `open_comments`, list them (`action: "list"`) before editing the document, mention those waiting for the user, and resolve the ones your edit settles.
+
 ## Kerno and your other memory
 
 Your client may also have its own memory (built-in memory, past-conversation search, project files, CLAUDE.md or memory files). Kerno holds the durable facts that must follow the user across tools (decisions, preferences, project status, conventions); the client's memory keeps at most a pointer ("see Kerno topic `acme/decisions`"), not a second copy. Still check Kerno and save to Kerno. If both disagree, Kerno's latest version wins unless the user says otherwise: say so and offer to fix the stale copy.
 
 ## Organize
 
-- `<project>/decisions`, `<project>/status`, `<project>/notes` for each project.
+- `<project>/decisions`, `<project>/status`, `<project>/notes` for each project; the `kerno-templates` skill gives the full structures (project, meeting, onboarding, CRM, decision) to apply without being asked.
 - Give decisions, tasks, documents and people a type and a status with `meta` on `memory_write` (`{"type": "task", "status": "doing", "owner": "Tom", "due": "2026-12-15"}`); one topic per decision or task when they need their own status. They are kept from one version to the next, and `memory_list` filters on them (`type`, `status`) to build a task board or a decision register.
 - What you write is visible to everyone with access (teammates, partner organizations): write documents others can rely on.
 - Keep the user's personal preferences apart from shared work, in their own area `me/<user>/preferences` (e.g. `me/alice/preferences`); never put personal details in project topics.

@@ -81,9 +81,12 @@ export function prefixResult<T>(r: T, prefix: string): T {
   const o = r as Json;
   if (relative(o.topic)) o.topic = prefix + o.topic;
   if (relative(o.prefix)) o.prefix = prefix + o.prefix;
-  for (const k of ['items', 'results', 'topics', 'superseded'])
+  for (const k of ['items', 'results', 'topics', 'superseded', 'changes', 'events'])
     if (Array.isArray(o[k]))
       for (const x of o[k] as Json[]) if (relative(x.topic)) x.topic = prefix + x.topic;
+  const agenda = o.agenda as Json | undefined;
+  if (agenda && Array.isArray(agenda.items))
+    for (const x of agenda.items as Json[]) if (relative(x.topic)) x.topic = prefix + x.topic;
   if (Array.isArray(o.tasks))
     for (const x of o.tasks as Json[])
       if (Array.isArray(x.topics))
@@ -111,6 +114,10 @@ const PREFIXED = new Set([
   'diff',
   'restore',
   'review',
+  'changes',
+  'timeline',
+  'importTopics',
+  'comment',
 ]);
 
 /** BusService dont les résultats d'outils sont repréfixés '@slug/' (espace secondaire). */

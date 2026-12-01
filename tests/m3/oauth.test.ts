@@ -4,7 +4,7 @@
  * révocation, refus des redirections non déclarées, garde anti-SSRF.
  */
 import { createHash, sign as cryptoSign, generateKeyPairSync, randomBytes } from 'node:crypto';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import {
   isCimdClientId,
   isPublicAddress,
@@ -78,7 +78,13 @@ async function authorizeUrl(params: Record<string, string>) {
 }
 
 /** Parcours complet jusqu'au code : autorisation, consentement dans la console, retour. */
-async function getCode(clientId: string, p = pkce(), extra: Record<string, string> = {}, access = 'write') {
+async function getCode(
+  clientId: string,
+  p = pkce(),
+  extra: Record<string, string> = {},
+  access = 'write',
+  who: { user: Client; orgId: string } = { user, orgId },
+) {
   const a = await authorizeUrl({
     response_type: 'code',
     client_id: clientId,
@@ -91,9 +97,9 @@ async function getCode(clientId: string, p = pkce(), extra: Record<string, strin
   });
   expect(a.status).toBe(302);
   const id = /\/autoriser\/([A-Za-z0-9_-]+)$/.exec(a.location!)![1]!;
-  const d = await user.get(`/api/cp/oauth/requests/${id}`);
+  const d = await who.user.get(`/api/cp/oauth/requests/${id}`);
   expect(d.status).toBe(200);
-  const ok = await user.post(`/api/cp/oauth/requests/${id}/approve`, { org_id: orgId, access });
+  const ok = await who.user.post(`/api/cp/oauth/requests/${id}/approve`, { org_id: who.orgId, access });
   expect(ok.status).toBe(200);
   const back = new URL(ok.json.redirect_to);
   expect(back.searchParams.get('state')).toBe('st-123');
@@ -438,6 +444,29 @@ describe('parcours complet (client enregistré dynamiquement)', () => {
     const back = new URL(r.json.redirect_to);
     expect(back.searchParams.get('error')).toBe('access_denied');
     expect((await user.get(`/api/cp/oauth/requests/${id}`)).status).toBe(404);
+  });
+});
+
+describe('mesure d’usage', () => {
+  it('agent_connected : famille de l’assistant, premier branchement de la personne, sans nom du client', async () => {
+    const who = await srv.login(`oauth-ph-${Date.now()}@kerno.test`);
+    const o = await who.post('/api/cp/orgs', { name: 'Mesure', slug: slug('oauthph'), accept_terms: true });
+    const spy = vi.spyOn(h.cp, 'emit');
+    try {
+      const a = (await register({ client_name: 'Claude Desktop (perso)' })).json.client_id as string;
+      const c1 = await getCode(a, pkce(), {}, 'read', { user: who, orgId: o.json.id });
+      expect((await exchange(a, c1.code, c1.verifier)).status).toBe(200);
+      const b = (await register({ client_name: 'Mon outil maison' })).json.client_id as string;
+      const c2 = await getCode(b, pkce(), {}, 'write', { user: who, orgId: o.json.id });
+      expect((await exchange(b, c2.code, c2.verifier)).status).toBe(200);
+      const calls = spy.mock.calls.filter((x) => x[0] === 'agent_connected');
+      expect(calls).toEqual([
+        ['agent_connected', o.json.id, { agent: 'claude', first: true, access: 'read' }, who.userId],
+        ['agent_connected', o.json.id, { agent: 'other', first: false, access: 'write' }, who.userId],
+      ]);
+    } finally {
+      spy.mockRestore();
+    }
   });
 });
 

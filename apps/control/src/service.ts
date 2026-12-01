@@ -51,7 +51,16 @@ export interface ControlOptions {
   /** Résolveur DNS TXT injectable (tests). */
   resolveTxt?: (name: string) => Promise<string[][]>;
   /** Événements produit (mesure d'audience serveur), après validation de la transaction. */
-  events?: (event: string, orgId: string, props?: Record<string, string | number | boolean>) => void;
+  /**
+   * Événements produit par espace ; `userId` (facultatif) : la personne à l'origine de l'action,
+   * pseudonymisée par l'extension de mesure comme l'espace.
+   */
+  events?: (
+    event: string,
+    orgId: string,
+    props?: Record<string, string | number | boolean>,
+    userId?: string,
+  ) => void;
 }
 
 interface Tx {
@@ -108,9 +117,9 @@ export class ControlService {
   }
 
   /** Événement produit (PostHog, pseudonyme par org) ; sans effet si la mesure est désactivée. */
-  emit(event: string, orgId: string, props: Record<string, string | number | boolean> = {}) {
+  emit(event: string, orgId: string, props: Record<string, string | number | boolean> = {}, userId?: string) {
     try {
-      this.o.events?.(event, orgId, props);
+      this.o.events?.(event, orgId, props, userId);
     } catch {
       // la mesure d'audience ne fait jamais échouer une action
     }
@@ -240,6 +249,7 @@ export class ControlService {
       throw new KernoError('INVALID_ARGUMENT', 'invalid name');
     const id = crypto.randomUUID();
     let ids: number[] = [];
+    let firstOrg = false;
     await withOrg(
       this.pool,
       id,
@@ -257,6 +267,12 @@ export class ControlService {
           id,
           userId,
         ]);
+        firstOrg = !(
+          await c.query(
+            "SELECT 1 FROM auth.member WHERE user_id = $1 AND role = 'owner' AND organization_id <> $2",
+            [userId, id],
+          )
+        ).rowCount;
         const accepted = i.terms_version ? this.clock() : null;
         const kind = i.terms_version ? (i.customer_kind ?? 'consumer') : null;
         await c.query(
@@ -308,7 +324,16 @@ export class ControlService {
       this.o.role,
     ).catch(pgError);
     await applySync(this.redis, this.pool, { ids }).catch(() => 0);
-    this.o.events?.('org_created', id, { mode: 'free' });
+    this.emit(
+      'org_created',
+      id,
+      {
+        mode: 'free',
+        first: firstOrg,
+        ...(i.terms_version ? { kind: i.customer_kind ?? 'consumer' } : {}),
+      },
+      userId,
+    );
     return {
       id,
       slug: i.slug,
@@ -739,7 +764,7 @@ export class ControlService {
         rotatedFrom: null,
       });
     });
-    this.o.events?.('api_key_created', orgId, { environment: i.env ?? 'live' });
+    this.emit('api_key_created', orgId, { environment: i.env ?? 'live' }, userId);
     return created;
   }
 

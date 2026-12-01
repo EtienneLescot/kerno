@@ -56,6 +56,8 @@ export const SKILLS: ServedSkill[] = [
   skill(`---\nname: kerno-show\ndescription: ${SHOW_DESCRIPTION}\n---\n\n${SHOW_METHOD}`),
   skill(read('./skills/kerno-review/SKILL.md')),
   skill(read('./skills/kerno-consolidate/SKILL.md')),
+  skill(read('./skills/kerno-import/SKILL.md')),
+  skill(read('./skills/kerno-templates/SKILL.md')),
 ];
 
 /** Entrée Skill (skills/list, skills/get) : frontmatter verbatim et manifeste complet. */

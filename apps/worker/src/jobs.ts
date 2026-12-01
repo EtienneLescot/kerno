@@ -33,7 +33,10 @@ export class Sweeper {
         [k.t(path), k.e(path), k.l(path), k.idx, k.exp, k.mst, k.ob],
         [path],
       );
-      if (r[0] === 'OK') n++;
+      if (r[0] === 'OK') {
+        n++;
+        await this.redis.del(k.cm(path)); // les commentaires expirent avec le topic
+      }
     }
     // Replanifie l'org à sa prochaine échéance (ou la retire).
     const next = await this.redis.zrange(k.exp, '0', '0', 'WITHSCORES');

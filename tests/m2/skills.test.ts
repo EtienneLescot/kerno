@@ -57,6 +57,8 @@ describe('skills servies par le serveur MCP', () => {
       'kerno-show',
       'kerno-review',
       'kerno-consolidate',
+      'kerno-import',
+      'kerno-templates',
     ]);
     const tools = new Set(CONTRACT.tools.map((t) => t.name as string));
     for (const s of SKILLS) {
@@ -93,7 +95,7 @@ describe('skills servies par le serveur MCP', () => {
     expect(resultType).toBe('complete');
     expect(ttlMs).toBeGreaterThan(0);
     expect(cacheScope).toBe('public');
-    expect(skills).toHaveLength(4);
+    expect(skills).toHaveLength(6);
     for (const s of skills) {
       expect(s.uri.split('/').at(-2)).toBe(s.frontmatter.name);
       expect(s.resources).toHaveLength(1);
@@ -251,7 +253,7 @@ describe('protocole 2026-07-28 (sans état)', () => {
     });
     expect(missing.json.error.code).toBe(-32002);
     const list = await rpc(app.base, key, { jsonrpc: '2.0', id: 4, method: 'skills/list' });
-    expect(list.json.result.skills).toHaveLength(4);
+    expect(list.json.result.skills).toHaveLength(6);
   });
 
   it('décodage de la sentinelle base64 de Mcp-Name', () => {

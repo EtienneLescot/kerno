@@ -32,7 +32,7 @@ export interface AuthOptions {
   /** Appelé après tout changement d'appartenance fait par Better Auth (bump aclv, audit). */
   onOrgChange?: (orgId: string, action: string, details: Record<string, unknown>) => Promise<void>;
   /** Appelé après la création d'un compte (mesure d'audience serveur). */
-  onUserCreated?: (userId: string) => void;
+  onUserCreated?: (userId: string, method: SignupMethod) => void;
   /**
    * Accès restreint (KERNO_ALLOWED_EMAILS) : seules ces adresses peuvent créer un compte, recevoir un
    * lien de connexion ou ouvrir une session. Absent ou vide : accès ouvert à tous.
@@ -99,6 +99,24 @@ export function parseAllowedEmails(raw: string | undefined): string[] {
     .filter(Boolean);
 }
 
+export type SignupMethod = 'email' | 'github' | 'google' | 'other';
+
+/**
+ * Moyen d'inscription, d'après la route Better Auth qui crée le compte : vérification du lien
+ * magique, ou retour d'un fournisseur OAuth (/callback/github, /callback/google).
+ */
+export function signupMethod(
+  ctx: { path?: string | undefined; params?: Record<string, string | undefined> | undefined } | null,
+): SignupMethod {
+  const path = ctx?.path ?? '';
+  if (path.startsWith('/magic-link')) return 'email';
+  if (path.startsWith('/callback') || path.startsWith('/oauth2/callback')) {
+    const id = String(ctx?.params?.id ?? ctx?.params?.providerId ?? path.split('/').pop() ?? '');
+    if (id === 'github' || id === 'google') return id;
+  }
+  return 'other';
+}
+
 const ts = { createdAt: 'created_at', updatedAt: 'updated_at' } as const;
 
 export function authOptions(o: AuthOptions, pool: pg.Pool): BetterAuthOptions {
@@ -133,7 +151,13 @@ export function authOptions(o: AuthOptions, pool: pg.Pool): BetterAuthOptions {
           before: async (u: { email?: string }) => {
             if (!allowed(u.email)) throw restricted();
           },
-          after: async (u: { id: string }) => o.onUserCreated?.(u.id),
+          after: async (u: { id: string }, ctx) => {
+            try {
+              o.onUserCreated?.(u.id, signupMethod(ctx));
+            } catch {
+              // la mesure ne fait jamais échouer une inscription
+            }
+          },
         },
       },
       session: {

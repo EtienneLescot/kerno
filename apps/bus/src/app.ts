@@ -418,8 +418,49 @@ export function createApp(o: AppOptions) {
       ...(version !== undefined ? { version } : {}),
       ...(q.history_before ? { history_before: q.history_before } : {}),
       ...(q.include_log !== undefined ? { include_log: q.include_log === 'true' } : {}),
+      ...(q.as_of ? { as_of: q.as_of } : {}),
     });
     return c.json(r, 200, { etag: `"v${r.current_version ?? r.version}"` });
+  });
+
+  // Commentaires sur un document (memory_comment).
+  v1.post('/comments', async (c) => {
+    const body = (await c.req.json().catch(() => null)) as Record<string, unknown> | null;
+    if (!body || typeof body !== 'object') throw new KernoError('INVALID_ARGUMENT', 'JSON body expected');
+    return c.json(await bus.comment(c.get('principal'), body as never));
+  });
+
+  // Import en lot par l'agent (memory_import) ; /v1/import reste la réimportation d'une archive Kerno.
+  v1.post('/import/documents', async (c) => {
+    const body = (await c.req.json().catch(() => null)) as Record<string, unknown> | null;
+    if (!body || typeof body !== 'object') throw new KernoError('INVALID_ARGUMENT', 'JSON body expected');
+    return c.json(await bus.importTopics(c.get('principal'), body as never));
+  });
+
+  // Chronologie d'un projet (memory_timeline).
+  v1.get('/timeline', async (c) => {
+    const q = c.req.query();
+    return c.json(
+      await bus.timeline(c.get('principal'), {
+        ...(q.prefix ? { prefix: q.prefix } : {}),
+        ...(q.from ? { from: q.from } : {}),
+        ...(q.to ? { to: q.to } : {}),
+        ...(q.include_updates !== undefined ? { include_updates: q.include_updates !== 'false' } : {}),
+        ...(q.include_superseded === 'true' ? { include_superseded: true } : {}),
+      }),
+    );
+  });
+
+  // Ce qui a changé depuis la dernière visite (memory_changes).
+  v1.get('/changes', async (c) => {
+    const q = c.req.query();
+    return c.json(
+      await bus.changes(c.get('principal'), {
+        ...(q.prefix ? { prefix: q.prefix } : {}),
+        ...(q.since ? { since: q.since } : {}),
+        ...(q.exclude_mine === 'true' ? { exclude_mine: true } : {}),
+      }),
+    );
   });
 
   // Ménage sans IA (memory_review).

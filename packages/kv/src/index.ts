@@ -529,3 +529,4 @@ export async function delIfIn(store: Store, k: string, values: string[]): Promis
     ),
   );
 }
+export { copyPgKvToValkey, type KvCopyReport } from './copy.ts';
