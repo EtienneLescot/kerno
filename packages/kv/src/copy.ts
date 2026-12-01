@@ -90,8 +90,11 @@ export async function copyPgKvToValkey(
       const last = `${key.x_ms}-${key.x_seq}`;
       if (r.rows.length === 0) {
         // Flux vide (entrées supprimées) : garder son dernier identifiant, que XADD * doit dépasser.
-        await redis.xadd(k, last, '_', '_');
-        await redis.xdel(k, last);
+        // Jamais alimenté (0-0, créé par XGROUP … MKSTREAM) : rien à garder, les groupes le créent.
+        if (last !== '0-0') {
+          await redis.xadd(k, last, '_', '_');
+          await redis.xdel(k, last);
+        }
       } else {
         const p = redis.pipeline();
         for (const e of r.rows) p.xadd(k, `${e.ms}-${e.seq}`, ...e.fields);
@@ -105,7 +108,7 @@ export async function copyPgKvToValkey(
         [k],
       );
       for (const x of g.rows) {
-        await redis.xgroup('CREATE', k, x.g, `${x.last_ms}-${x.last_seq}`);
+        await redis.xgroup('CREATE', k, x.g, `${x.last_ms}-${x.last_seq}`, 'MKSTREAM');
         rep.groups++;
       }
       rep.streams++;

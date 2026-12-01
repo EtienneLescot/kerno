@@ -37,12 +37,14 @@ describe.skipIf(!url)('copie kv PostgreSQL → Valkey', () => {
     await pg.xgroup('CREATE', `${p}x`, 'persist', '0', 'MKSTREAM');
     const gone = await pg.xadd(`${p}empty`, '*', 'd', 'z');
     await pg.xdel(`${p}empty`, gone);
+    // Flux jamais alimenté, créé par son groupe (cas de la prod au 01/12) : dernier id 0-0.
+    await pg.xgroup('CREATE', `${p}fresh`, 'persist', '0', 'MKSTREAM');
     await new Promise((r) => setTimeout(r, 5));
 
     const rep = await copyPgKvToValkey(db.pool, v);
     expect(rep.skippedExpired).toBeGreaterThanOrEqual(1);
     expect(rep.entries).toBe(2);
-    expect(rep.groups).toBe(1);
+    expect(rep.groups).toBe(2);
 
     expect(await v.get(`${p}seq`)).toBe('42');
     expect(await v.get(`${p}gone`)).toBeNull();
@@ -58,6 +60,8 @@ describe.skipIf(!url)('copie kv PostgreSQL → Valkey', () => {
     expect(xs[1]![0]).toBe(id2);
     const groups = (await v.xinfo('GROUPS', `${p}x`)) as unknown[][];
     expect(groups).toHaveLength(1);
+    expect(await v.xlen(`${p}fresh`)).toBe(0);
+    expect((await v.xinfo('GROUPS', `${p}fresh`)) as unknown[]).toHaveLength(1);
     // Flux vidé : son dernier identifiant est conservé, un nouvel ajout le dépasse.
     expect(await v.xlen(`${p}empty`)).toBe(0);
     const next = await v.xadd(`${p}empty`, '*', 'd', 'n');
