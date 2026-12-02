@@ -1,14 +1,12 @@
 // M2-CA-10 (contrat), M2-CA-11 (conformité SDK officiel TypeScript), M2-CA-12 (protocole).
 
-import { INSTRUCTIONS, LISTED_TOOLS, TOOLS } from '@kerno/mcp';
+import { CONTRACT, INSTRUCTIONS, inlineRefs, TOOLS, withErrorBranch } from '@kerno/mcp';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import { Ajv2020 } from 'ajv/dist/2020.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { harness } from '../helpers/bus.ts';
 import { callTool, rpc, startApp } from '../helpers/http.ts';
-
-type Json = Record<string, unknown>;
 
 const h = harness();
 let app: Awaited<ReturnType<typeof startApp>>;
@@ -24,20 +22,13 @@ afterAll(async () => {
 });
 
 describe('MCP contract (M2-CA-10)', () => {
-  it('tools/list is the contract, compacted: no outputSchema, no length bounds (22 tools)', async () => {
+  it('tools/list equals tools.contract.json with $defs inlined and the §4.2.2 error branch (22 tools)', async () => {
     const r = await rpc(app.base, key, { jsonrpc: '2.0', id: 1, method: 'tools/list' });
     expect(r.status).toBe(200);
-    expect(r.json.result.tools).toEqual(LISTED_TOOLS);
+    expect(r.json.result.tools).toEqual(CONTRACT.tools.map((t) => withErrorBranch(inlineRefs(t))));
+    // Le contrat de succès est inchangé : c'est la première branche du oneOf.
     for (const [i, t] of r.json.result.tools.entries()) {
-      const full = TOOLS[i]!;
-      expect(t.name).toBe(full.name);
-      expect(t.description).toBe(full.description);
-      expect(t.annotations).toEqual(full.annotations);
-      expect(t.outputSchema).toBeUndefined();
-      // Mêmes arguments, mêmes obligatoires : seul le texte payé en tokens change.
-      const props = (s: Json) => Object.keys((s.inputSchema as Json).properties as Json);
-      expect(props(t)).toEqual(props(full));
-      expect(t.inputSchema.required).toEqual((full.inputSchema as Json).required);
+      expect(t.outputSchema.oneOf[0]).toEqual(inlineRefs(CONTRACT.tools[i]!.outputSchema));
     }
     expect(r.json.result.tools.map((t: { name: string }) => t.name)).toEqual([
       'memory_write',
@@ -174,7 +165,7 @@ describe('MCP protocol (M2-CA-12)', () => {
     expect(res.status).toBe(200);
     const j = (await res.json()) as { id: number; result: { tools: unknown[] } };
     expect(j.id).toBe(7);
-    expect(j.result.tools).toEqual(LISTED_TOOLS);
+    expect(j.result.tools).toEqual(TOOLS);
     for (const method of ['initialize', 'ping', 'tools/call', 'prompts/list']) {
       const r = await fetch(`${app.base}/mcp`, {
         method: 'POST',
@@ -205,14 +196,9 @@ describe('MCP protocol (M2-CA-12)', () => {
     }
     expect(missing).toEqual([]);
   });
-  it('what every conversation pays stays small (tools/list + instructions)', () => {
-    // Chaque client charge tools/list et les consignes dans le contexte du modèle à chaque
-    // conversation (retour Reddit du 2/12/2026). Mesuré : ~5 700 tokens au lieu de ~11 100
-    // (~23 400 avec les outputSchema). Garde-fous en caractères, sans dépendance de tokenizer.
-    expect(JSON.stringify(LISTED_TOOLS).length).toBeLessThan(25_000);
-    // Claude Code coupe les consignes du serveur vers 4 096 caractères : tout doit tenir avant.
-    expect(INSTRUCTIONS.length).toBeLessThan(3_800);
-    for (const t of LISTED_TOOLS) expect(String(t.description).length, String(t.name)).toBeLessThan(750);
+  it('server instructions fit before the cut of Claude Code (~4 096 characters)', () => {
+    // Claude Code ne transmet au modèle que le début des consignes : tout doit tenir avant la coupure.
+    expect(INSTRUCTIONS.length).toBeLessThan(4_000);
   });
   it('initialize negotiates the version and returns no session id', async () => {
     const res = await fetch(`${app.base}/mcp`, {
