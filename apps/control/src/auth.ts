@@ -75,9 +75,7 @@ export function consoleLang(explicit: unknown, headers?: Headers | null): Consol
   return top === 'fr' || top.startsWith('fr-') ? 'fr' : 'en';
 }
 
-/** Adresse électronique plausible (le format exact est vérifié par l'envoi du lien, pas ici). */
-export const isEmail = (v: unknown): v is string =>
-  typeof v === 'string' && v.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+export { isEmail } from '../../../packages/core/src/email.ts';
 
 /**
  * Inscription à la liste d'attente (accès anticipé) : idempotente, sans courriel envoyé. Les
