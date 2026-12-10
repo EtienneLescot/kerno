@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The headless workspace for AI agents · Kerno</title>
+<meta name="description" content="Kerno is an open-source workspace that helps teams find their projects, tasks and decisions by talking to their own AI assistant.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://kerno.md/en/">
+<link rel="alternate" hreflang="fr" href="https://kerno.md/">
+<link rel="alternate" hreflang="en" href="https://kerno.md/en/">
+<link rel="alternate" hreflang="x-default" href="https://kerno.md/">
+<meta name="theme-color" content="#0B2E8C">
+<meta name="color-scheme" content="light dark">
+<link rel="preload" href="../assets/inter-latin-wght-normal.3100e775e8.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/inter-tight-latin-wght-normal.77fefe8ca1.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/site.a616397d2a.css">
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Kerno">
+<meta property="og:locale" content="en_GB">
+<meta property="og:locale:alternate" content="fr_FR">
+
+<meta property="og:title" content="The headless workspace for AI agents · Kerno">
+<meta property="og:description" content="Kerno is an open-source workspace that helps teams find their projects, tasks and decisions by talking to their own AI assistant.">
+<meta property="og:url" content="https://kerno.md/en/">
+<meta property="og:image" content="https://kerno.md/og-image.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Kerno. Switch tools, keep the thread. The headless workspace. To get everyone on the same page. Hosted in France.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://kerno.md/#organisation","name":"Kerno","url":"https://kerno.md/","logo":{"@type":"ImageObject","url":"https://kerno.md/icon-512.png","width":512,"height":512},"email":"contact@kerno.md","contactPoint":[{"@type":"ContactPoint","contactType":"customer support","email":"support@kerno.md","availableLanguage":["fr","en"]}]},{"@type":"WebSite","@id":"https://kerno.md/#site","url":"https://kerno.md/","name":"Kerno","inLanguage":["fr-FR","en-GB"],"publisher":{"@id":"https://kerno.md/#organisation"}},{"@type":"WebPage","@id":"https://kerno.md/en/#page","url":"https://kerno.md/en/","name":"The headless workspace for AI agents · Kerno","description":"Kerno is an open-source workspace that helps teams find their projects, tasks and decisions by talking to their own AI assistant.","inLanguage":"en-GB","isPartOf":{"@id":"https://kerno.md/#site"},"dateModified":"2026-12-10"}]}</script>
+</head>
+<body>
+<a class="skip" href="#contenu">Skip to content</a>
+<header class="bar">
+  <div class="wrap bar-in">
+    <a class="logo" href="../en/" aria-label="Kerno, home"><svg class="logotype" viewBox="0 0 44 7" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path fill="currentColor" d="M7 0h1v1h-1zM43 0h1v1h-1zM7 1h1v1h-1zM43 1h1v1h-1zM0 2h1v1h-1zM4 2h1v1h-1zM7 2h1v1h-1zM10 2h1v1h-1zM13 2h2v1h-2zM17 2h1v1h-1zM19 2h2v1h-2zM22 2h3v1h-3zM28 2h2v1h-2zM34 2h2v1h-2zM37 2h1v1h-1zM41 2h3v1h-3zM7 3h1v1h-1zM9 3h1v1h-1zM12 3h1v1h-1zM15 3h1v1h-1zM17 3h2v1h-2zM22 3h1v1h-1zM25 3h1v1h-1zM27 3h1v1h-1zM30 3h1v1h-1zM34 3h1v1h-1zM36 3h1v1h-1zM38 3h1v1h-1zM40 3h1v1h-1zM43 3h1v1h-1zM7 4h2v1h-2zM12 4h4v1h-4zM17 4h1v1h-1zM22 4h1v1h-1zM25 4h1v1h-1zM27 4h1v1h-1zM30 4h1v1h-1zM34 4h1v1h-1zM36 4h1v1h-1zM38 4h1v1h-1zM40 4h1v1h-1zM43 4h1v1h-1zM7 5h1v1h-1zM9 5h1v1h-1zM12 5h1v1h-1zM17 5h1v1h-1zM22 5h1v1h-1zM25 5h1v1h-1zM27 5h1v1h-1zM30 5h1v1h-1zM34 5h1v1h-1zM36 5h1v1h-1zM38 5h1v1h-1zM40 5h1v1h-1zM43 5h1v1h-1zM0 6h1v1h-1zM4 6h1v1h-1zM7 6h1v1h-1zM10 6h1v1h-1zM13 6h3v1h-3zM17 6h1v1h-1zM22 6h1v1h-1zM25 6h1v1h-1zM28 6h2v1h-2zM34 6h1v1h-1zM36 6h1v1h-1zM38 6h1v1h-1zM41 6h3v1h-3z"/><path class="pt" d="M2 4h1v1h-1zM32 6h1v1h-1z"/></svg></a>
+    <nav class="bar-nav" aria-label="Main navigation">
+      <ul class="nav-l"><li><a href="../en/#how-it-works">How it works</a></li><li><a href="../en/security/">Security</a></li></ul>
+      <a class="nav-gh" href="https://github.com/EtienneLescot/kerno" aria-label="Kerno source code on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+      <details class="lang">
+        <summary aria-label="Language: English. Change language"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.25"/><path d="M2.75 10h14.5M10 2.75c2 2.1 3 4.5 3 7.25s-1 5.15-3 7.25c-2-2.1-3-4.5-3-7.25s1-5.15 3-7.25z"/></svg><span aria-hidden="true">EN</span></summary>
+        <ul class="lang-list">
+          <li><a href="../en/" lang="en" aria-current="true">English</a></li>
+          <li><a href="../" hreflang="fr" lang="fr">Français</a></li>
+        </ul>
+      </details>
+      
+      <a class="btn btn-light btn-sm bar-cta" href="../en/waiting-list/">Waiting list</a>
+      <details class="menu">
+        <summary aria-label="Menu"><svg class="m-open" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14"/></svg><svg class="m-close" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></summary>
+        <ul class="menu-list"><li><a href="../en/#how-it-works">How it works</a></li><li><a href="../en/security/">Security</a></li><li><a href="https://github.com/EtienneLescot/kerno">GitHub</a></li><li class="menu-cta"><a href="../en/waiting-list/">Waiting list</a></li></ul>
+      </details>
+    </nav>
+  </div>
+</header>
+<main id="contenu" class="home">
+<section class="hero" aria-labelledby="hero-h">
+  <div class="wrap hero-in">
+    <div class="hero-text">
+      <p class="eyebrow-live"><span class="dot" aria-hidden="true"></span>Works with Claude, ChatGPT, Gemini and other AI assistants</p>
+      <h1 id="hero-h">The headless workspace.</h1>
+      <p class="hero-lead"><strong>To get everyone on the same page.</strong> Your team’s projects, tasks, documents and decisions, in one place. Everyone finds them by simply asking their AI assistant, Claude, ChatGPT or another, at the office or at home. No new software to learn: the assistant you already use does the display.</p>
+      <div class="actions">
+        <a class="btn btn-light btn-lg" href="../en/waiting-list/">Join the waiting list</a>
+        <a class="btn btn-ghost btn-lg" href="#how-it-works">See how it works</a>
+      </div>
+      <p class="hero-note">Kerno is getting ready to launch.</p>
+    </div>
+    <figure class="preview" aria-labelledby="pv-cap">
+      <div class="pv-head"><span class="pv-title">Atlas project · tasks</span><span class="pv-tag">full history</span></div>
+      <ol class="pv-list">
+        <li><p class="pv-who"><i class="on" aria-hidden="true"></i>Camille via ChatGPT <span class="act">updated</span></p><p class="pv-when">just now</p><p class="pv-text">Home page mock-up done; copy goes to Tom, due 12 December</p></li>
+        <li><p class="pv-who"><i aria-hidden="true"></i>Tom via Claude <span class="act">noted a decision</span></p><p class="pv-when">6 min ago</p><p class="pv-text">Go-live moved to 29 January, acceptance unchanged</p></li>
+        <li><p class="pv-who"><i aria-hidden="true"></i>Studio Nord, partner agency <span class="act">added</span></p><p class="pv-when">20 min ago</p><p class="pv-text">Hosting quote sent, awaiting approval</p></li>
+        <li><p class="pv-who"><i aria-hidden="true"></i>Inès via Claude <span class="act">updated</span></p><p class="pv-when">1 h ago</p><p class="pv-text">Two tasks added for the 15 January acceptance</p></li>
+      </ol>
+      <figcaption id="pv-cap">Example: a project followed by several people, from three different assistants and a partner agency. Every change is dated and signed.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="sec sec-alt" id="how-it-works" aria-labelledby="how-h">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 id="how-h">How it works</h2>
+      <p class="sec-lead">Kerno keeps your team’s information in order. Your AI assistant reads it, updates it and shows it the way you ask: a list, a table, a weekly check-in. No extra tool to open.</p>
+    </div>
+    <ol class="steps">
+      <li>
+        <h3>Request access</h3>
+        <p>Join the waiting list to hear when sign-ups open.</p>
+      </li>
+      <li>
+        <h3>Add Kerno to your assistant</h3>
+        <p>In Claude or ChatGPT, Kerno is added in a few clicks from the settings, then you allow access. No code, nothing to copy. <a href="../en/claude/">Step-by-step for each assistant</a>.</p>
+      </li>
+      <li>
+        <h3>Talk to it like a colleague</h3>
+        <p>“Where does the Atlas project stand?” “Note that delivery moves to 29 January.” “Give me this week’s update.” Your assistant looks up the answer in Kerno and keeps it up to date, without you having to remind it.</p>
+      </li>
+    </ol>
+    <p class="sec-more">Are you a developer? MCP connection, API and the list of tools: <a href="../en/developers/">the developers page</a>.</p>
+  </div>
+</section>
+
+<section class="sec" id="use-cases" aria-labelledby="use-h">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 id="use-h">Who is it for?</h2>
+      <p class="sec-lead">For teams that want to share information simply, without installing or learning a new tool.</p>
+    </div>
+    <div class="grid grid-4">
+      <article class="card card-main">
+        <h3><a href="../en/ai-agent-project-management/">Business owners</a></h3>
+        <p>Know where projects stand without chasing information: your assistant gives you the update from what the team has noted. “What is running late?”</p>
+      </article>
+      <article class="card">
+        <h3><a href="../en/share-claude-context-with-your-team/">Remote teams</a></h3>
+        <p>Everyone works from home, with the assistant of their choice, on the same information. What one person notes, the others find.</p>
+      </article>
+      <article class="card">
+        <h3><a href="../en/work-with-a-client/">With a client or a contractor</a></h3>
+        <p>Open a folder to another company, read-only or with editing rights, until the date you choose. You withdraw access whenever you want.</p>
+      </article>
+      <article class="card">
+        <h3><a href="../en/preferences-across-assistants/">For yourself</a></h3>
+        <p>How you like to work, noted once, found again in Claude as in ChatGPT.</p>
+      </article>
+    </div>
+    <p class="sec-more"><a href="../en/use-cases/">All use cases</a></p>
+  </div>
+</section>
+
+<section class="sec sec-alt" id="mobility" aria-labelledby="mob-h">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 id="mob-h">Information no longer depends on a tool</h2>
+      <p class="sec-lead">Today, every assistant keeps what you tell it to itself. Change assistant, computer or colleague, and you have to explain everything again. With Kerno, your team’s information stays in one place, whatever the tool.</p>
+    </div>
+    <div class="grid grid-4">
+      <article class="card">
+        <h3>Each their own assistant</h3>
+        <p>Claude for one, ChatGPT for another: everyone sees the same information, up to date.</p>
+      </article>
+      <article class="card">
+        <h3>Anywhere</h3>
+        <p>At the office, at home or on the move, on a computer or a phone: you pick up where you left off.</p>
+      </article>
+      <article class="card">
+        <h3>Nothing gets lost</h3>
+        <p>Every change is kept, dated and signed by its author. You see who changed what, and go back with a single sentence.</p>
+      </article>
+      <article class="card">
+        <h3>You decide who sees what</h3>
+        <p>Access folder by folder, colleagues and partners invited for free. Withdrawn access stops at once.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="sec sec-dark" id="sovereignty" aria-labelledby="sov-h">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 id="sov-h">Your data stays yours</h2>
+    </div>
+    <ul class="sov">
+      <li><h3>Hosted in Paris</h3><p>Content, backups and logs stay in France, with Scaleway, in the Paris region. No copy anywhere else.</p></li>
+      <li><h3>Kerno does not read your content</h3><p>Kerno is not an AI: it keeps your information and gives it back to you. It does not analyse it and trains no model with it.</p></li>
+      <li><h3>Open source, installable on your own server</h3><p>Kerno’s core is free software (AGPL-3.0 licence), published on <a href="https://github.com/EtienneLescot/kerno">GitHub</a>. Prefer to keep your data at home? Install it on your own server.</p></li>
+      <li><h3>Leaving is free</h3><p>Full export at any time, in an open format. No exit fees, no notice period.</p></li>
+      <li><h3>Protected and traced</h3><p>Each company is isolated from the others and connections are encrypted. Every read and every change is recorded in an access log you can consult.</p></li>
+      <li><h3>GDPR-ready</h3><p>Data processing agreement, public list of sub-processors. Stripe is only used for billing and never receives your content. <a href="../en/security/">Security in detail</a>.</p></li>
+    </ul>
+  </div>
+</section>
+
+
+
+<section class="sec sec-alt" id="faq" aria-labelledby="faq-h">
+  <div class="wrap wrap-narrow">
+    <div class="sec-head">
+      <h2 id="faq-h">Frequently asked questions</h2>
+    </div>
+    <div class="faq">
+      <details>
+        <summary>Do I need to know how to code?</summary>
+        <p>No. In Claude or ChatGPT, Kerno is added in a few clicks from the settings, then you talk to your assistant as usual. <a href="../en/claude/">Step-by-step setup</a>. Developers will find how to connect it to their own tools on the <a href="../en/developers/">developers page</a>.</p>
+      </details>
+      <details>
+        <summary>What is a headless workspace?</summary>
+        <p>A workspace with no screen of its own. Kerno keeps your team’s information (projects, tasks, documents, decisions); the screen is the AI assistant each person already uses. It shows the information on demand: a project board, documentation, a summary. Switching assistants changes nothing about the information. <a href="../en/headless-workspace/">The full definition</a>.</p>
+      </details>
+      <details>
+        <summary>Which assistants does Kerno work with?</summary>
+        <p>Claude (on the web, in the app and on mobile), ChatGPT, and every assistant that accepts connectors: Codex, Antigravity, Cursor, Le Chat… <a href="../en/guides/">Guides for each assistant</a>.</p>
+      </details>
+      <details>
+        <summary>Can I keep my data on my own server?</summary>
+        <p>Yes. Kerno’s core is open source, under the AGPL-3.0 licence, and published on <a href="https://github.com/EtienneLescot/kerno">GitHub</a>. You can read the code, have it audited and install it on your own server. </p>
+      </details>
+      <details>
+        <summary>Does Kerno read my content?</summary>
+        <p>No. Kerno is not an AI: it keeps your content and gives it back to you, without analysing it or training any model. Technical logs never contain your content.</p>
+      </details>
+      <details>
+        <summary>What happens when I reach my spending cap?</summary>
+        <p>Your assistant can no longer read or update, but nothing is lost: you can still export or delete everything, for free. Raise the cap and everything resumes at once. You can also choose to be alerted only.</p>
+      </details>
+      <details>
+        <summary>How do I get my data back?</summary>
+        <p>At any time, for free: ask your assistant, or use the console. You get an archive of readable files, even with the cap reached or the account suspended. <a href="../en/export/">Data export</a>.</p>
+      </details>
+      <details>
+        <summary>Can I share with another company?</summary>
+        <p>Yes. You open one or more folders to another company on Kerno, read-only or with editing rights. You choose who pays for its operations: them, by default, or you. The data stays with you and you withdraw access whenever you want.</p>
+      </details>
+      <details>
+        <summary>Where is my data hosted?</summary>
+        <p>In Paris, with Scaleway, including backups and logs. The full list of sub-processors is in the <a href="../en/dpa/#subprocessors">data processing agreement</a>.</p>
+      </details>
+      <details>
+        <summary>What if I delete my organisation?</summary>
+        <p>It is permanently erased 30 days after the request, and backups expire at most 35 days later. Remember to export first.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section class="cta" aria-label="Get started with Kerno">
+  <div class="wrap cta-in">
+    <div class="sym" aria-hidden="true"><i class="px c0"></i><i class="px c1"></i><i class="px c2"></i><i class="px c3"></i><i class="px mid"></i></div>
+    <h2 id="cta-h">Switch tools, keep the thread.</h2>
+    <a class="btn btn-light btn-lg" href="../en/waiting-list/">Join the waiting list</a>
+  </div>
+</section>
+</main>
+<footer class="foot">
+  <div class="wrap foot-grid">
+    <div class="foot-brand">
+      <a class="logo" href="../en/" aria-label="Kerno, home"><svg class="logotype" viewBox="0 0 44 7" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path fill="currentColor" d="M7 0h1v1h-1zM43 0h1v1h-1zM7 1h1v1h-1zM43 1h1v1h-1zM0 2h1v1h-1zM4 2h1v1h-1zM7 2h1v1h-1zM10 2h1v1h-1zM13 2h2v1h-2zM17 2h1v1h-1zM19 2h2v1h-2zM22 2h3v1h-3zM28 2h2v1h-2zM34 2h2v1h-2zM37 2h1v1h-1zM41 2h3v1h-3zM7 3h1v1h-1zM9 3h1v1h-1zM12 3h1v1h-1zM15 3h1v1h-1zM17 3h2v1h-2zM22 3h1v1h-1zM25 3h1v1h-1zM27 3h1v1h-1zM30 3h1v1h-1zM34 3h1v1h-1zM36 3h1v1h-1zM38 3h1v1h-1zM40 3h1v1h-1zM43 3h1v1h-1zM7 4h2v1h-2zM12 4h4v1h-4zM17 4h1v1h-1zM22 4h1v1h-1zM25 4h1v1h-1zM27 4h1v1h-1zM30 4h1v1h-1zM34 4h1v1h-1zM36 4h1v1h-1zM38 4h1v1h-1zM40 4h1v1h-1zM43 4h1v1h-1zM7 5h1v1h-1zM9 5h1v1h-1zM12 5h1v1h-1zM17 5h1v1h-1zM22 5h1v1h-1zM25 5h1v1h-1zM27 5h1v1h-1zM30 5h1v1h-1zM34 5h1v1h-1zM36 5h1v1h-1zM38 5h1v1h-1zM40 5h1v1h-1zM43 5h1v1h-1zM0 6h1v1h-1zM4 6h1v1h-1zM7 6h1v1h-1zM10 6h1v1h-1zM13 6h3v1h-3zM17 6h1v1h-1zM22 6h1v1h-1zM25 6h1v1h-1zM28 6h2v1h-2zM34 6h1v1h-1zM36 6h1v1h-1zM38 6h1v1h-1zM41 6h3v1h-3z"/><path class="pt" d="M2 4h1v1h-1zM32 6h1v1h-1z"/></svg></a>
+      <p>The headless workspace. To get everyone on the same page.</p>
+    </div>
+    <nav aria-labelledby="f-produit">
+      <h2 id="f-produit" class="foot-h">Product</h2>
+      <ul>
+        <li><a href="../en/#how-it-works">How it works</a></li>
+        <li><a href="../en/#sovereignty">Your data</a></li>
+        <li><a href="../en/#faq">FAQ</a></li>
+        <li><a href="../en/claude/">Kerno in Claude</a></li>
+        <li><a href="../en/antigravity/">Kerno in Antigravity</a></li>
+        <li><a href="../en/ai-agent-project-management/">Kerno for your projects</a></li>
+        <li><a href="../en/use-cases/">Use cases</a></li>
+        <li><a href="../en/guides/">Guides</a></li>
+        <li><a href="../en/developers/">Developers</a></li>
+        <li><a href="https://github.com/EtienneLescot/kerno">Source code (GitHub)</a></li>
+      </ul>
+    </nav>
+    <nav aria-labelledby="f-legal">
+      <h2 id="f-legal" class="foot-h">Legal</h2>
+      <ul>
+        <li><a href="../en/legal-notice/">Legal notice</a></li>
+        <li><a href="../en/terms/">Terms and conditions</a></li>
+        <li><a href="../en/withdrawal/">Withdrawal</a></li>
+        <li><a href="../en/privacy/">Privacy</a></li>
+        <li><a href="../en/dpa/">Data processing (DPA)</a></li>
+        <li><a href="../en/export/">Data export</a></li>
+      </ul>
+    </nav>
+    <nav aria-labelledby="f-contact">
+      <h2 id="f-contact" class="foot-h">Contact</h2>
+      <ul>
+        <li><a href="mailto:contact@kerno.md">contact@kerno.md</a></li>
+        <li><a href="mailto:support@kerno.md">support@kerno.md</a></li>
+        <li><a href="../en/security/#report">Report a vulnerability</a></li>
+        <li><a href="../en/terms/#reporting">Report illegal content</a></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="wrap foot-base">
+    <p>© 2026 Kerno. Website hosted on GitHub Pages.</p>
+    <p><a href="https://github.com/EtienneLescot/kerno">Open source under the AGPL-3.0 licence</a></p>
+    <p>Kerno does not track visits.</p>
+    <p><a class="foot-lang" href="../" hreflang="fr" lang="fr">Français</a></p>
+  </div>
+</footer>
+</body>
+</html>

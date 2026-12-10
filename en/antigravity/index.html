@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connect Kerno to Antigravity · Kerno</title>
+<meta name="description" content="Connect Kerno to Google Antigravity: serverUrl https://api.kerno.md/mcp in ~/.gemini/config/mcp_config.json, with OAuth or an API key.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://kerno.md/en/antigravity/">
+<link rel="alternate" hreflang="fr" href="https://kerno.md/antigravity/">
+<link rel="alternate" hreflang="en" href="https://kerno.md/en/antigravity/">
+<link rel="alternate" hreflang="x-default" href="https://kerno.md/antigravity/">
+<meta name="theme-color" content="#0B2E8C">
+<meta name="color-scheme" content="light dark">
+<link rel="preload" href="../../assets/inter-latin-wght-normal.3100e775e8.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/inter-tight-latin-wght-normal.77fefe8ca1.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/site.a616397d2a.css">
+<link rel="icon" href="../../favicon.ico" sizes="32x32">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<link rel="manifest" href="../../site.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Kerno">
+<meta property="og:locale" content="en_GB">
+<meta property="og:locale:alternate" content="fr_FR">
+
+<meta property="og:title" content="Connect Kerno to Antigravity · Kerno">
+<meta property="og:description" content="Connect Kerno to Google Antigravity: serverUrl https://api.kerno.md/mcp in ~/.gemini/config/mcp_config.json, with OAuth or an API key.">
+<meta property="og:url" content="https://kerno.md/en/antigravity/">
+<meta property="og:image" content="https://kerno.md/og-image.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Kerno. Switch tools, keep the thread. The headless workspace. To get everyone on the same page. Hosted in France.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://kerno.md/#organisation","name":"Kerno","url":"https://kerno.md/","logo":{"@type":"ImageObject","url":"https://kerno.md/icon-512.png","width":512,"height":512},"email":"contact@kerno.md","contactPoint":[{"@type":"ContactPoint","contactType":"customer support","email":"support@kerno.md","availableLanguage":["fr","en"]}]},{"@type":"WebSite","@id":"https://kerno.md/#site","url":"https://kerno.md/","name":"Kerno","inLanguage":["fr-FR","en-GB"],"publisher":{"@id":"https://kerno.md/#organisation"}},{"@type":"WebPage","@id":"https://kerno.md/en/antigravity/#page","url":"https://kerno.md/en/antigravity/","name":"Connect Kerno to Antigravity","description":"Connect Kerno to Google Antigravity: serverUrl https://api.kerno.md/mcp in ~/.gemini/config/mcp_config.json, with OAuth or an API key.","inLanguage":"en-GB","isPartOf":{"@id":"https://kerno.md/#site"},"dateModified":"2026-12-10","breadcrumb":{"@id":"https://kerno.md/en/antigravity/#fil"}},{"@type":"BreadcrumbList","@id":"https://kerno.md/en/antigravity/#fil","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://kerno.md/en/"},{"@type":"ListItem","position":2,"name":"Connect Kerno to Antigravity","item":"https://kerno.md/en/antigravity/"}]}]}</script>
+</head>
+<body>
+<a class="skip" href="#contenu">Skip to content</a>
+<header class="bar">
+  <div class="wrap bar-in">
+    <a class="logo" href="../../en/" aria-label="Kerno, home"><svg class="logotype" viewBox="0 0 44 7" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path fill="currentColor" d="M7 0h1v1h-1zM43 0h1v1h-1zM7 1h1v1h-1zM43 1h1v1h-1zM0 2h1v1h-1zM4 2h1v1h-1zM7 2h1v1h-1zM10 2h1v1h-1zM13 2h2v1h-2zM17 2h1v1h-1zM19 2h2v1h-2zM22 2h3v1h-3zM28 2h2v1h-2zM34 2h2v1h-2zM37 2h1v1h-1zM41 2h3v1h-3zM7 3h1v1h-1zM9 3h1v1h-1zM12 3h1v1h-1zM15 3h1v1h-1zM17 3h2v1h-2zM22 3h1v1h-1zM25 3h1v1h-1zM27 3h1v1h-1zM30 3h1v1h-1zM34 3h1v1h-1zM36 3h1v1h-1zM38 3h1v1h-1zM40 3h1v1h-1zM43 3h1v1h-1zM7 4h2v1h-2zM12 4h4v1h-4zM17 4h1v1h-1zM22 4h1v1h-1zM25 4h1v1h-1zM27 4h1v1h-1zM30 4h1v1h-1zM34 4h1v1h-1zM36 4h1v1h-1zM38 4h1v1h-1zM40 4h1v1h-1zM43 4h1v1h-1zM7 5h1v1h-1zM9 5h1v1h-1zM12 5h1v1h-1zM17 5h1v1h-1zM22 5h1v1h-1zM25 5h1v1h-1zM27 5h1v1h-1zM30 5h1v1h-1zM34 5h1v1h-1zM36 5h1v1h-1zM38 5h1v1h-1zM40 5h1v1h-1zM43 5h1v1h-1zM0 6h1v1h-1zM4 6h1v1h-1zM7 6h1v1h-1zM10 6h1v1h-1zM13 6h3v1h-3zM17 6h1v1h-1zM22 6h1v1h-1zM25 6h1v1h-1zM28 6h2v1h-2zM34 6h1v1h-1zM36 6h1v1h-1zM38 6h1v1h-1zM41 6h3v1h-3z"/><path class="pt" d="M2 4h1v1h-1zM32 6h1v1h-1z"/></svg></a>
+    <nav class="bar-nav" aria-label="Main navigation">
+      <ul class="nav-l"><li><a href="../../en/#how-it-works">How it works</a></li><li><a href="../../en/security/">Security</a></li></ul>
+      <a class="nav-gh" href="https://github.com/EtienneLescot/kerno" aria-label="Kerno source code on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+      <details class="lang">
+        <summary aria-label="Language: English. Change language"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.25"/><path d="M2.75 10h14.5M10 2.75c2 2.1 3 4.5 3 7.25s-1 5.15-3 7.25c-2-2.1-3-4.5-3-7.25s1-5.15 3-7.25z"/></svg><span aria-hidden="true">EN</span></summary>
+        <ul class="lang-list">
+          <li><a href="../../en/antigravity/" lang="en" aria-current="true">English</a></li>
+          <li><a href="../../antigravity/" hreflang="fr" lang="fr">Français</a></li>
+        </ul>
+      </details>
+      
+      <a class="btn btn-light btn-sm bar-cta" href="../../en/waiting-list/">Waiting list</a>
+      <details class="menu">
+        <summary aria-label="Menu"><svg class="m-open" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14"/></svg><svg class="m-close" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></summary>
+        <ul class="menu-list"><li><a href="../../en/#how-it-works">How it works</a></li><li><a href="../../en/security/">Security</a></li><li><a href="https://github.com/EtienneLescot/kerno">GitHub</a></li><li class="menu-cta"><a href="../../en/waiting-list/">Waiting list</a></li></ul>
+      </details>
+    </nav>
+  </div>
+</header>
+<main id="contenu" class="doc"><div class="wrap doc-wrap"><header class="doc-head">
+    <h1>Connect Kerno to Antigravity</h1>
+    <p class="lead">Connect Kerno to Antigravity, Google’s agentic environment: the mcp_config.json file, with OAuth or an API key.</p>
+    
+    
+  </header><div class="prose">
+<p>Antigravity, Google’s agentic development environment, connects to Kerno as a remote MCP server. Once connected, your agent rereads your decisions, preferences and the state of your projects in Kerno, and saves what should last, just like Claude Code, Codex or Cursor: the same memory, whatever the tool.</p>
+
+<h2 id="file">The configuration file</h2>
+<p>Antigravity reads its MCP servers from a single file:</p>
+<ul>
+  <li>macOS and Linux: <code>~/.gemini/config/mcp_config.json</code></li>
+  <li>Windows: <code>%USERPROFILE%\.gemini\config\mcp_config.json</code></li>
+</ul>
+<p>Create the file if it does not exist. If it already lists other servers, add the <code>kerno</code> entry under <code>mcpServers</code> without touching the others. For a remote server, Antigravity expects the key <code>serverUrl</code>, not <code>url</code> as in Cursor: with <code>url</code>, the server is not recognised.</p>
+
+<h2 id="oauth">Connect with OAuth (no key)</h2>
+<ol>
+  <li>In <code>mcp_config.json</code>:
+<pre><code>{
+  "mcpServers": {
+    "kerno": {
+      "serverUrl": "https://api.kerno.md/mcp"
+    }
+  }
+}</code></pre></li>
+  <li>Save the file, then reload the MCP servers in Antigravity (or restart it).</li>
+  <li>On first use, Antigravity starts the connection to Kerno and opens the Kerno console in the browser: sign in with an email link, GitHub or Google, choose <em>Read and save</em> or <em>Read only</em> access, then click <strong>Authorize</strong>.</li>
+  <li>The browser then shows an authorisation code, and Antigravity asks you to paste it: copy it from the browser and paste it into Antigravity. This manual step is specific to Antigravity.</li>
+</ol>
+<p>The connection then appears in the Kerno console, under <strong>API keys</strong>, revocable at any time.</p>
+
+<h2 id="key">Connect with an API key</h2>
+<p>To do without OAuth, for example on a machine without a browser:</p>
+<ol>
+  <li>In the <a href="https://console.kerno.md/?lang=en">Kerno console</a>, open <strong>API keys</strong> and create a key for Antigravity. Its secret is shown only once; the <strong>Antigravity</strong> tab gives the block below, with the key already filled in.</li>
+  <li>In <code>mcp_config.json</code>:
+<pre><code>{
+  "mcpServers": {
+    "kerno": {
+      "serverUrl": "https://api.kerno.md/mcp",
+      "headers": { "Authorization": "Bearer mb_live_YOUR_KEY" }
+    }
+  }
+}</code></pre></li>
+  <li>Save the file and reload the MCP servers. No browser, no code to paste.</li>
+</ol>
+<p>The file then holds a secret: do not share it or commit it. One key per tool or per device lets you cut off one access without touching the others.</p>
+
+<h2 id="check">Check</h2>
+<p>Ask the agent: “list the topics in Kerno”. It calls <code>memory_list</code> and shows what your workspace holds (nothing on first connection). Then: “note in Kerno that the launch is set for 3 March”, and in another conversation, or another tool: “what did we decide about the launch?”.</p>
+<p>The other tools (Claude, Claude Code, Codex, Cursor) and the list of Kerno’s MCP tools are described on the page <a href="../../en/claude/">Connect Kerno to Claude, Claude Code and Codex</a>.</p>
+
+<h2 id="your-data">Your data</h2>
+<p>Kerno only stores what you or your agents write to it, in Paris, and reads neither your conversations nor your files. See the <a href="../../en/privacy/">privacy policy</a> and the <a href="../../en/terms/">terms and conditions</a>. Any question: <a href="mailto:support@kerno.md">support@kerno.md</a>.</p>
+</div></div></main>
+<footer class="foot">
+  <div class="wrap foot-grid">
+    <div class="foot-brand">
+      <a class="logo" href="../../en/" aria-label="Kerno, home"><svg class="logotype" viewBox="0 0 44 7" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path fill="currentColor" d="M7 0h1v1h-1zM43 0h1v1h-1zM7 1h1v1h-1zM43 1h1v1h-1zM0 2h1v1h-1zM4 2h1v1h-1zM7 2h1v1h-1zM10 2h1v1h-1zM13 2h2v1h-2zM17 2h1v1h-1zM19 2h2v1h-2zM22 2h3v1h-3zM28 2h2v1h-2zM34 2h2v1h-2zM37 2h1v1h-1zM41 2h3v1h-3zM7 3h1v1h-1zM9 3h1v1h-1zM12 3h1v1h-1zM15 3h1v1h-1zM17 3h2v1h-2zM22 3h1v1h-1zM25 3h1v1h-1zM27 3h1v1h-1zM30 3h1v1h-1zM34 3h1v1h-1zM36 3h1v1h-1zM38 3h1v1h-1zM40 3h1v1h-1zM43 3h1v1h-1zM7 4h2v1h-2zM12 4h4v1h-4zM17 4h1v1h-1zM22 4h1v1h-1zM25 4h1v1h-1zM27 4h1v1h-1zM30 4h1v1h-1zM34 4h1v1h-1zM36 4h1v1h-1zM38 4h1v1h-1zM40 4h1v1h-1zM43 4h1v1h-1zM7 5h1v1h-1zM9 5h1v1h-1zM12 5h1v1h-1zM17 5h1v1h-1zM22 5h1v1h-1zM25 5h1v1h-1zM27 5h1v1h-1zM30 5h1v1h-1zM34 5h1v1h-1zM36 5h1v1h-1zM38 5h1v1h-1zM40 5h1v1h-1zM43 5h1v1h-1zM0 6h1v1h-1zM4 6h1v1h-1zM7 6h1v1h-1zM10 6h1v1h-1zM13 6h3v1h-3zM17 6h1v1h-1zM22 6h1v1h-1zM25 6h1v1h-1zM28 6h2v1h-2zM34 6h1v1h-1zM36 6h1v1h-1zM38 6h1v1h-1zM41 6h3v1h-3z"/><path class="pt" d="M2 4h1v1h-1zM32 6h1v1h-1z"/></svg></a>
+      <p>The headless workspace. To get everyone on the same page.</p>
+    </div>
+    <nav aria-labelledby="f-produit">
+      <h2 id="f-produit" class="foot-h">Product</h2>
+      <ul>
+        <li><a href="../../en/#how-it-works">How it works</a></li>
+        <li><a href="../../en/#sovereignty">Your data</a></li>
+        <li><a href="../../en/#faq">FAQ</a></li>
+        <li><a href="../../en/claude/">Kerno in Claude</a></li>
+        <li><a href="../../en/antigravity/">Kerno in Antigravity</a></li>
+        <li><a href="../../en/ai-agent-project-management/">Kerno for your projects</a></li>
+        <li><a href="../../en/use-cases/">Use cases</a></li>
+        <li><a href="../../en/guides/">Guides</a></li>
+        <li><a href="../../en/developers/">Developers</a></li>
+        <li><a href="https://github.com/EtienneLescot/kerno">Source code (GitHub)</a></li>
+      </ul>
+    </nav>
+    <nav aria-labelledby="f-legal">
+      <h2 id="f-legal" class="foot-h">Legal</h2>
+      <ul>
+        <li><a href="../../en/legal-notice/">Legal notice</a></li>
+        <li><a href="../../en/terms/">Terms and conditions</a></li>
+        <li><a href="../../en/withdrawal/">Withdrawal</a></li>
+        <li><a href="../../en/privacy/">Privacy</a></li>
+        <li><a href="../../en/dpa/">Data processing (DPA)</a></li>
+        <li><a href="../../en/export/">Data export</a></li>
+      </ul>
+    </nav>
+    <nav aria-labelledby="f-contact">
+      <h2 id="f-contact" class="foot-h">Contact</h2>
+      <ul>
+        <li><a href="mailto:contact@kerno.md">contact@kerno.md</a></li>
+        <li><a href="mailto:support@kerno.md">support@kerno.md</a></li>
+        <li><a href="../../en/security/#report">Report a vulnerability</a></li>
+        <li><a href="../../en/terms/#reporting">Report illegal content</a></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="wrap foot-base">
+    <p>© 2026 Kerno. Website hosted on GitHub Pages.</p>
+    <p><a href="https://github.com/EtienneLescot/kerno">Open source under the AGPL-3.0 licence</a></p>
+    <p>Kerno does not track visits.</p>
+    <p><a class="foot-lang" href="../../antigravity/" hreflang="fr" lang="fr">Français</a></p>
+  </div>
+</footer>
+</body>
+</html>

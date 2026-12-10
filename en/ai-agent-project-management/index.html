@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project management by your AI agent · Kerno</title>
+<meta name="description" content="Let Claude or ChatGPT run your projects: tasks, deadlines, owners and decisions kept in Kerno, shared with your team, with example requests to your agent.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://kerno.md/en/ai-agent-project-management/">
+<link rel="alternate" hreflang="fr" href="https://kerno.md/gestion-de-projet-agent-ia/">
+<link rel="alternate" hreflang="en" href="https://kerno.md/en/ai-agent-project-management/">
+<link rel="alternate" hreflang="x-default" href="https://kerno.md/gestion-de-projet-agent-ia/">
+<meta name="theme-color" content="#0B2E8C">
+<meta name="color-scheme" content="light dark">
+<link rel="preload" href="../../assets/inter-latin-wght-normal.3100e775e8.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/inter-tight-latin-wght-normal.77fefe8ca1.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/site.a616397d2a.css">
+<link rel="icon" href="../../favicon.ico" sizes="32x32">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<link rel="manifest" href="../../site.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Kerno">
+<meta property="og:locale" content="en_GB">
+<meta property="og:locale:alternate" content="fr_FR">
+
+<meta property="og:title" content="Project management by your AI agent · Kerno">
+<meta property="og:description" content="Let Claude or ChatGPT run your projects: tasks, deadlines, owners and decisions kept in Kerno, shared with your team, with example requests to your agent.">
+<meta property="og:url" content="https://kerno.md/en/ai-agent-project-management/">
+<meta property="og:image" content="https://kerno.md/og-image.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Kerno. Switch tools, keep the thread. The headless workspace. To get everyone on the same page. Hosted in France.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://kerno.md/#organisation","name":"Kerno","url":"https://kerno.md/","logo":{"@type":"ImageObject","url":"https://kerno.md/icon-512.png","width":512,"height":512},"email":"contact@kerno.md","contactPoint":[{"@type":"ContactPoint","contactType":"customer support","email":"support@kerno.md","availableLanguage":["fr","en"]}]},{"@type":"WebSite","@id":"https://kerno.md/#site","url":"https://kerno.md/","name":"Kerno","inLanguage":["fr-FR","en-GB"],"publisher":{"@id":"https://kerno.md/#organisation"}},{"@type":"WebPage","@id":"https://kerno.md/en/ai-agent-project-management/#page","url":"https://kerno.md/en/ai-agent-project-management/","name":"Kerno for your projects","description":"Let Claude or ChatGPT run your projects: tasks, deadlines, owners and decisions kept in Kerno, shared with your team, with example requests to your agent.","inLanguage":"en-GB","isPartOf":{"@id":"https://kerno.md/#site"},"dateModified":"2026-12-10","breadcrumb":{"@id":"https://kerno.md/en/ai-agent-project-management/#fil"}},{"@type":"BreadcrumbList","@id":"https://kerno.md/en/ai-agent-project-management/#fil","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://kerno.md/en/"},{"@type":"ListItem","position":2,"name":"Kerno for your projects","item":"https://kerno.md/en/ai-agent-project-management/"}]},{"@type":"FAQPage","@id":"https://kerno.md/en/ai-agent-project-management/#faq","url":"https://kerno.md/en/ai-agent-project-management/","inLanguage":"en-GB","isPartOf":{"@id":"https://kerno.md/en/ai-agent-project-management/#page"},"mainEntity":[{"@type":"Question","name":"Do I have to learn a new interface?","acceptedAnswer":{"@type":"Answer","text":"No. There is none: you talk to your agent as usual, and it reads and writes the project in Kerno. The Kerno console is only for your account, members, keys and shares."}},{"@type":"Question","name":"Does Kerno remind me when a deadline is near?","acceptedAnswer":{"@type":"Answer","text":"No, Kerno sends no notifications. Deadlines come up when you or a colleague ask your agent where the project stands, or when a scheduled script reads the project through the REST API."}},{"@type":"Question","name":"Do my colleagues see the same tasks as I do?","acceptedAnswer":{"@type":"Answer","text":"Yes, if they are members of the same workspace or if you share the project folder with them. Each goes through their own tool (Claude, ChatGPT, Claude Code, Codex, Cursor…), and every change keeps its author and version."}}]}]}</script>
+</head>
+<body>
+<a class="skip" href="#contenu">Skip to content</a>
+<header class="bar">
+  <div class="wrap bar-in">
+    <a class="logo" href="../../en/" aria-label="Kerno, home"><svg class="logotype" viewBox="0 0 44 7" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path fill="currentColor" d="M7 0h1v1h-1zM43 0h1v1h-1zM7 1h1v1h-1zM43 1h1v1h-1zM0 2h1v1h-1zM4 2h1v1h-1zM7 2h1v1h-1zM10 2h1v1h-1zM13 2h2v1h-2zM17 2h1v1h-1zM19 2h2v1h-2zM22 2h3v1h-3zM28 2h2v1h-2zM34 2h2v1h-2zM37 2h1v1h-1zM41 2h3v1h-3zM7 3h1v1h-1zM9 3h1v1h-1zM12 3h1v1h-1zM15 3h1v1h-1zM17 3h2v1h-2zM22 3h1v1h-1zM25 3h1v1h-1zM27 3h1v1h-1zM30 3h1v1h-1zM34 3h1v1h-1zM36 3h1v1h-1zM38 3h1v1h-1zM40 3h1v1h-1zM43 3h1v1h-1zM7 4h2v1h-2zM12 4h4v1h-4zM17 4h1v1h-1zM22 4h1v1h-1zM25 4h1v1h-1zM27 4h1v1h-1zM30 4h1v1h-1zM34 4h1v1h-1zM36 4h1v1h-1zM38 4h1v1h-1zM40 4h1v1h-1zM43 4h1v1h-1zM7 5h1v1h-1zM9 5h1v1h-1zM12 5h1v1h-1zM17 5h1v1h-1zM22 5h1v1h-1zM25 5h1v1h-1zM27 5h1v1h-1zM30 5h1v1h-1zM34 5h1v1h-1zM36 5h1v1h-1zM38 5h1v1h-1zM40 5h1v1h-1zM43 5h1v1h-1zM0 6h1v1h-1zM4 6h1v1h-1zM7 6h1v1h-1zM10 6h1v1h-1zM13 6h3v1h-3zM17 6h1v1h-1zM22 6h1v1h-1zM25 6h1v1h-1zM28 6h2v1h-2zM34 6h1v1h-1zM36 6h1v1h-1zM38 6h1v1h-1zM41 6h3v1h-3z"/><path class="pt" d="M2 4h1v1h-1zM32 6h1v1h-1z"/></svg></a>
+    <nav class="bar-nav" aria-label="Main navigation">
+      <ul class="nav-l"><li><a href="../../en/#how-it-works">How it works</a></li><li><a href="../../en/security/">Security</a></li></ul>
+      <a class="nav-gh" href="https://github.com/EtienneLescot/kerno" aria-label="Kerno source code on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+      <details class="lang">
+        <summary aria-label="Language: English. Change language"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.25"/><path d="M2.75 10h14.5M10 2.75c2 2.1 3 4.5 3 7.25s-1 5.15-3 7.25c-2-2.1-3-4.5-3-7.25s1-5.15 3-7.25z"/></svg><span aria-hidden="true">EN</span></summary>
+        <ul class="lang-list">
+          <li><a href="../../en/ai-agent-project-management/" lang="en" aria-current="true">English</a></li>
+          <li><a href="../../gestion-de-projet-agent-ia/" hreflang="fr" lang="fr">Français</a></li>
+        </ul>
+      </details>
+      
+      <a class="btn btn-light btn-sm bar-cta" href="../../en/waiting-list/">Waiting list</a>
+      <details class="menu">
+        <summary aria-label="Menu"><svg class="m-open" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14"/></svg><svg class="m-close" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></summary>
+        <ul class="menu-list"><li><a href="../../en/#how-it-works">How it works</a></li><li><a href="../../en/security/">Security</a></li><li><a href="https://github.com/EtienneLescot/kerno">GitHub</a></li><li class="menu-cta"><a href="../../en/waiting-list/">Waiting list</a></li></ul>
+      </details>
+    </nav>
+  </div>
+</header>
+<main id="contenu" class="doc"><div class="wrap doc-wrap"><header class="doc-head">
+    <h1>Kerno for your projects</h1>
+    <p class="lead">Tasks, deadlines, assignments, decisions: it is all data. Kerno keeps it shared and versioned; your agent runs the project.</p>
+    
+    
+  </header><div class="prose">
+<p>A task is a line: what, who, by when, where it stands. A board is one way of showing those lines. A deadline, an assignment, a decision: data as well. Kerno keeps them in one place for the whole team, versioned and attributed. Your agent (Claude, ChatGPT, Claude Code, Codex…) keeps them up to date and shows them to you when you ask. No extra project management tool to open and fill in: you ask, and your agent runs the project.</p>
+
+<h2 id="roles">Who does what: Kerno, the agent, you</h2>
+<div class="table" role="region" aria-label="Who does what: Kerno, the agent, you" tabindex="0">
+<table>
+  <thead><tr><th>Kerno</th><th>Your agent</th><th>You and your team</th></tr></thead>
+  <tbody>
+    <tr><td>keeps the project status, the tasks and the decision log</td><td>reads what exists before answering</td><td>say what changes, in plain language</td></tr>
+    <tr><td>numbers every version and records its author, for example “Camille via ChatGPT”</td><td>updates tasks, deadlines and owners</td><td>ask where the project stands, what is late, who does what</td></tr>
+    <tr><td>refuses a write that would overwrite another one unseen</td><td>re-reads and merges when a colleague wrote in the meantime</td><td>each work from your own tool</td></tr>
+    <tr><td>shares a folder with a colleague or another company</td><td>shows you the project as a list, or as a table by status or by person</td><td>decide what is shared, and with whom</td></tr>
+  </tbody>
+</table>
+</div>
+<p>Kerno does not chase anyone and sends no notifications: a deadline comes up when someone asks their agent. For a regular check-in, ask your agent at the start of the week, or have a script read the project through the <a href="../../en/claude/#others">REST API</a>.</p>
+
+<h2 id="layout">Lay out a project in a few topics</h2>
+<p>A topic is a note addressed by a path. One folder per project is enough, for example for a project called Atlas:</p>
+<pre><code>atlas/status      where the project stands, next steps, risks
+atlas/tasks       one line per task: status, owner, deadline
+atlas/decisions   log of decisions, dated and attributed
+atlas/team        who does what, who to contact at the client
+atlas/meetings/2026-12-02   minutes of a meeting</code></pre>
+<p>The <code>atlas/tasks</code> topic can be a plain table that the agent rewrites on every change:</p>
+<pre><code>Atlas: 5 tasks, 2 in progress, 1 late (updated 27 November 2026)
+
+| Task                  | Owner   | Deadline         | Status      |
+|-----------------------|---------|------------------|-------------|
+| Home page mock-up     | Camille | 12 December 2026 | in progress |
+| Home page copy        | Tom     | 12 December 2026 | to do       |
+| Hosting quote         | Inès    | 25 November 2026 | late        |
+| Client acceptance     | Camille | 15 January 2027  | to do       |
+| Go-live               | Tom     | 22 January 2027  | to do       |</code></pre>
+<p>The first line is the summary: it is what <code>memory_list</code> shows next to the path. For a bigger project, give each task its own topic, such as <code>atlas/tasks/home-mock-up</code>, starting with a line like “In progress · Camille · 12 December 2026”. Listing the folder then reads like a dashboard at a glance, and two people can update two tasks at the same time without getting in each other’s way.</p>
+
+<h2 id="examples">What you say to your agent</h2>
+<ul>
+  <li>“Create the Atlas project in Kerno: a status, a task list and a decision log. Go-live planned for 22 January.”</li>
+  <li>“Add a task for Camille: home page mock-up, by 12 December.”</li>
+  <li>“Where does Atlas stand? What is late?”</li>
+  <li>“Show me the Atlas tasks as a table, by status.”</li>
+  <li>“What does Tom have on his plate this week, across all projects?”</li>
+  <li>“We are moving go-live to 29 January: log the decision and shift the deadlines that depend on it.”</li>
+  <li>“What changed in the Atlas tasks since Monday, and who changed it?”</li>
+  <li>“Share the atlas folder with the client, read-only, until the end of the project.”</li>
+</ul>
+<p>The agent reads the project with <code>memory_list</code>, <code>memory_read</code> or <code>memory_search</code>, writes the status with <code>memory_write</code>, adds decisions to the log with <code>memory_append</code>, and shows changes with <code>memory_history</code> and <code>memory_diff</code>. On claude.ai, in Claude Code (plugin installed) and in Codex, it does so without you naming Kerno. The status of each assistant is in the <a href="../../en/guides/#assistants">guides</a>.</p>
+
+<h2 id="team">Together, each in their own tool</h2>
+<p>Camille works in ChatGPT, Tom in Claude Code, Inès in claude.ai: all three are members of the same Kerno workspace, and their agents read and write the same <code>atlas/</code> folder. Every change carries a version and its author’s name. If two agents edit the same topic at the same time, the second one is told, re-reads the current version and merges instead of overwriting. The client gets a read-only share of the folder: they ask their own agent where the project stands, with their own Kerno account, without joining your workspace. Setting this up is covered in <a href="../../en/share-claude-context-with-your-team/">Share Claude’s context with your team</a>.</p>
+
+<h2 id="limits">What Kerno is not</h2>
+<p>Kerno does not compete with a ticketing tool on features: no drag-and-drop board screen, no Gantt chart, no notifications, no integration with your code repository. It takes the opposite approach: the project data is text you own, exportable at any time, and your agent is its interface. For a small team, an agency or a freelancer who already works with an AI assistant, that is often enough to run a project. If your team lives in a ticketing tool, keep it, and use Kerno for what it does not keep well: the project status, the decisions and the reasons behind them.</p>
+
+<h2 id="good-practice">Good practice</h2>
+<ul>
+  <li><strong>Full dates</strong>: “12 December 2026”, never “next Friday”, which means nothing a week later.</li>
+  <li><strong>The same names everywhere</strong>: one first name or address per person, so that “what does Tom have to do?” finds everything.</li>
+  <li><strong>A short status</strong> in <code>atlas/status</code>, rewritten at each check-in; the chronology goes in the log.</li>
+  <li><strong>One folder per project or per client</strong>: a share covers everything the folder contains.</li>
+  <li><strong>Nothing secret</strong>: no passwords or API keys in a topic.</li>
+</ul>
+
+<h2 id="faq">Frequently asked questions</h2>
+<h3>Do I have to learn a new interface?</h3>
+<p>No. There is none: you talk to your agent as usual, and it reads and writes the project in Kerno. The Kerno console is only for your account, members, keys and shares.</p>
+<h3>Does Kerno remind me when a deadline is near?</h3>
+<p>No, Kerno sends no notifications. Deadlines come up when you or a colleague ask your agent where the project stands, or when a scheduled script reads the project through the REST API.</p>
+<h3>Do my colleagues see the same tasks as I do?</h3>
+<p>Yes, if they are members of the same workspace or if you share the project folder with them. Each goes through their own tool (Claude, ChatGPT, Claude Code, Codex, Cursor…), and every change keeps its author and version.</p>
+</div></div></main>
+<footer class="foot">
+  <div class="wrap foot-grid">
+    <div class="foot-brand">
+      <a class="logo" href="../../en/" aria-label="Kerno, home"><svg class="logotype" viewBox="0 0 44 7" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path fill="currentColor" d="M7 0h1v1h-1zM43 0h1v1h-1zM7 1h1v1h-1zM43 1h1v1h-1zM0 2h1v1h-1zM4 2h1v1h-1zM7 2h1v1h-1zM10 2h1v1h-1zM13 2h2v1h-2zM17 2h1v1h-1zM19 2h2v1h-2zM22 2h3v1h-3zM28 2h2v1h-2zM34 2h2v1h-2zM37 2h1v1h-1zM41 2h3v1h-3zM7 3h1v1h-1zM9 3h1v1h-1zM12 3h1v1h-1zM15 3h1v1h-1zM17 3h2v1h-2zM22 3h1v1h-1zM25 3h1v1h-1zM27 3h1v1h-1zM30 3h1v1h-1zM34 3h1v1h-1zM36 3h1v1h-1zM38 3h1v1h-1zM40 3h1v1h-1zM43 3h1v1h-1zM7 4h2v1h-2zM12 4h4v1h-4zM17 4h1v1h-1zM22 4h1v1h-1zM25 4h1v1h-1zM27 4h1v1h-1zM30 4h1v1h-1zM34 4h1v1h-1zM36 4h1v1h-1zM38 4h1v1h-1zM40 4h1v1h-1zM43 4h1v1h-1zM7 5h1v1h-1zM9 5h1v1h-1zM12 5h1v1h-1zM17 5h1v1h-1zM22 5h1v1h-1zM25 5h1v1h-1zM27 5h1v1h-1zM30 5h1v1h-1zM34 5h1v1h-1zM36 5h1v1h-1zM38 5h1v1h-1zM40 5h1v1h-1zM43 5h1v1h-1zM0 6h1v1h-1zM4 6h1v1h-1zM7 6h1v1h-1zM10 6h1v1h-1zM13 6h3v1h-3zM17 6h1v1h-1zM22 6h1v1h-1zM25 6h1v1h-1zM28 6h2v1h-2zM34 6h1v1h-1zM36 6h1v1h-1zM38 6h1v1h-1zM41 6h3v1h-3z"/><path class="pt" d="M2 4h1v1h-1zM32 6h1v1h-1z"/></svg></a>
+      <p>The headless workspace. To get everyone on the same page.</p>
+    </div>
+    <nav aria-labelledby="f-produit">
+      <h2 id="f-produit" class="foot-h">Product</h2>
+      <ul>
+        <li><a href="../../en/#how-it-works">How it works</a></li>
+        <li><a href="../../en/#sovereignty">Your data</a></li>
+        <li><a href="../../en/#faq">FAQ</a></li>
+        <li><a href="../../en/claude/">Kerno in Claude</a></li>
+        <li><a href="../../en/antigravity/">Kerno in Antigravity</a></li>
+        <li><a href="../../en/ai-agent-project-management/">Kerno for your projects</a></li>
+        <li><a href="../../en/use-cases/">Use cases</a></li>
+        <li><a href="../../en/guides/">Guides</a></li>
+        <li><a href="../../en/developers/">Developers</a></li>
+        <li><a href="https://github.com/EtienneLescot/kerno">Source code (GitHub)</a></li>
+      </ul>
+    </nav>
+    <nav aria-labelledby="f-legal">
+      <h2 id="f-legal" class="foot-h">Legal</h2>
+      <ul>
+        <li><a href="../../en/legal-notice/">Legal notice</a></li>
+        <li><a href="../../en/terms/">Terms and conditions</a></li>
+        <li><a href="../../en/withdrawal/">Withdrawal</a></li>
+        <li><a href="../../en/privacy/">Privacy</a></li>
+        <li><a href="../../en/dpa/">Data processing (DPA)</a></li>
+        <li><a href="../../en/export/">Data export</a></li>
+      </ul>
+    </nav>
+    <nav aria-labelledby="f-contact">
+      <h2 id="f-contact" class="foot-h">Contact</h2>
+      <ul>
+        <li><a href="mailto:contact@kerno.md">contact@kerno.md</a></li>
+        <li><a href="mailto:support@kerno.md">support@kerno.md</a></li>
+        <li><a href="../../en/security/#report">Report a vulnerability</a></li>
+        <li><a href="../../en/terms/#reporting">Report illegal content</a></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="wrap foot-base">
+    <p>© 2026 Kerno. Website hosted on GitHub Pages.</p>
+    <p><a href="https://github.com/EtienneLescot/kerno">Open source under the AGPL-3.0 licence</a></p>
+    <p>Kerno does not track visits.</p>
+    <p><a class="foot-lang" href="../../gestion-de-projet-agent-ia/" hreflang="fr" lang="fr">Français</a></p>
+  </div>
+</footer>
+</body>
+</html>

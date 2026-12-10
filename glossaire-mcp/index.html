@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glossaire MCP et mémoire des agents IA · Kerno</title>
+<meta name="description" content="Définitions simples des termes du protocole MCP et de la mémoire des agents IA : serveur distant, connecteur, OAuth 2.1, DCR, CIMD, outils, sujets, partages.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://kerno.md/glossaire-mcp/">
+<link rel="alternate" hreflang="fr" href="https://kerno.md/glossaire-mcp/">
+<link rel="alternate" hreflang="en" href="https://kerno.md/en/mcp-glossary/">
+<link rel="alternate" hreflang="x-default" href="https://kerno.md/glossaire-mcp/">
+<meta name="theme-color" content="#0B2E8C">
+<meta name="color-scheme" content="light dark">
+<link rel="preload" href="../assets/inter-latin-wght-normal.3100e775e8.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/inter-tight-latin-wght-normal.77fefe8ca1.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/site.a616397d2a.css">
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Kerno">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:locale:alternate" content="en_GB">
+
+<meta property="og:title" content="Glossaire MCP et mémoire des agents IA · Kerno">
+<meta property="og:description" content="Définitions simples des termes du protocole MCP et de la mémoire des agents IA : serveur distant, connecteur, OAuth 2.1, DCR, CIMD, outils, sujets, partages.">
+<meta property="og:url" content="https://kerno.md/glossaire-mcp/">
+<meta property="og:image" content="https://kerno.md/og-image.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Kerno. Changez d’outil, gardez le fil. L’espace de travail headless. Pour mettre tout le monde à la page. Hébergé en France.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://kerno.md/#organisation","name":"Kerno","url":"https://kerno.md/","logo":{"@type":"ImageObject","url":"https://kerno.md/icon-512.png","width":512,"height":512},"email":"contact@kerno.md","contactPoint":[{"@type":"ContactPoint","contactType":"customer support","email":"support@kerno.md","availableLanguage":["fr","en"]}]},{"@type":"WebSite","@id":"https://kerno.md/#site","url":"https://kerno.md/","name":"Kerno","inLanguage":["fr-FR","en-GB"],"publisher":{"@id":"https://kerno.md/#organisation"}},{"@type":"WebPage","@id":"https://kerno.md/glossaire-mcp/#page","url":"https://kerno.md/glossaire-mcp/","name":"Glossaire MCP et mémoire des agents IA","description":"Définitions simples des termes du protocole MCP et de la mémoire des agents IA : serveur distant, connecteur, OAuth 2.1, DCR, CIMD, outils, sujets, partages.","inLanguage":"fr-FR","isPartOf":{"@id":"https://kerno.md/#site"},"dateModified":"2026-12-10","breadcrumb":{"@id":"https://kerno.md/glossaire-mcp/#fil"}},{"@type":"BreadcrumbList","@id":"https://kerno.md/glossaire-mcp/#fil","itemListElement":[{"@type":"ListItem","position":1,"name":"Accueil","item":"https://kerno.md/"},{"@type":"ListItem","position":2,"name":"Glossaire MCP et mémoire des agents IA","item":"https://kerno.md/glossaire-mcp/"}]},{"@type":"DefinedTermSet","@id":"https://kerno.md/glossaire-mcp/#termes","name":"Glossaire MCP et mémoire des agents IA","url":"https://kerno.md/glossaire-mcp/","inLanguage":"fr-FR","hasDefinedTerm":[{"@type":"DefinedTerm","@id":"https://kerno.md/glossaire-mcp/#agent","name":"Agent IA","description":"Un assistant qui ne se contente pas de répondre : il appelle des outils, lit et écrit des données, enchaîne des étapes. Claude Code, Codex ou Cursor sont des agents de code ; Claude, ChatGPT ou Le Chat le deviennent dès qu’ils utilisent des connecteurs.","url":"https://kerno.md/glossaire-mcp/#agent","inDefinedTermSet":"https://kerno.md/glossaire-mcp/#termes"},{"@type":"DefinedTerm","@id":"https://kerno.md/glossaire-mcp/#cle-api","name":"Clé API","description":"Secret qui identifie un outil auprès d’un service. Dans Kerno, une clé par outil ou par appareil, limitée si besoin à certains dossiers, révocable à tout moment ; Kerno n’en garde qu’une empreinte.","url":"https://kerno.md/glossaire-mcp/#cle-api","inDefinedTermSet":"https://kerno.md/glossaire-mcp/#termes"},{"@type":"DefinedTerm","@id":"https://kerno.md/glossaire-mcp/#cimd","name":"CIMD (Client ID Metadata Document)","description":"Façon pour un client OAuth de se présenter par une adresse web qui décrit qui il est, sans s’enregistrer au préalable. Recommandée par la spécification MCP récente ; Kerno l’accepte, comme le DCR.","url":"https://kerno.md/glossaire-mcp/#cimd","inDefinedTermSet":"https://kerno.md/glossaire-mcp/#termes"},{"@type":"DefinedTerm","@id":"https://kerno.md/glossaire-mcp/#connecteur","name":"Connecteur","description":"Nom donné par Claude, ChatGPT, Le Chat ou Grok à un serveur MCP ajouté au compte. Un connecteur « personnalisé » est un serveur que vous ajoutez vous-même par son URL, comme https://api.kerno.md/mcp.","url":"https://kerno.md/glossaire-mcp/#connecteur","inDefinedTermSet":"https://kerno.md/glossaire-mcp/#termes"},{"@type":"DefinedTerm","@id":"https://kerno.md/glossaire-mcp/#contexte","name":"Fenêtre de contexte","description":"Ce que le modèle a sous les yeux pendant une conversation. Elle se vide à chaque nouvelle conversation : une mémoire sert à y remettre, au bon moment, ce qui compte.","url":"https://kerno.md/glossaire-mcp/#contexte","inDefinedTermSet":"https://kerno.md/glossaire-mcp/#termes"},{"@type":"DefinedTerm","@id":"https://kerno.md/glossaire-mcp/#dcr","name":"DCR (enregistrement dynamique du client)","description":"Mécanisme OAuth (RFC 7591) par lequel un client s’enregistre tout seul auprès du serveur d’autorisation. Grâce à lui, ChatGPT, Le Chat ou Perplexity se connectent à Kerno sans identifiant à saisir.","url":"https://kerno.md/glossaire-mcp/#dcr","inDefinedTermSet":"https://kerno.md/glossaire-mcp/#termes"},{"@type":"DefinedTerm","@id":"https://kerno.md/glossaire-mcp/#ecriture-conditionnelle","name":"Écriture conditionnelle","description":"Écriture qui précise la version qu’elle remplace. Si le sujet a changé entre-temps, elle est refusée avec le contenu à jour : deux agents ne s’écrasent pas l’un l’autre.","url":"https://kerno.md/glossaire-mcp/#ecriture-conditionnelle","inDefinedTermSet":"https://kerno.md/glossaire-mcp/#termes"},{"@type":"DefinedTerm","@id":"https://kerno.md/glossaire-mcp/#espace","name":"Espace","description":"Dans Kerno, l’ensemble des sujets d’une équipe ou d’une organisation, avec ses membres, ses clés et sa facturation. On peut appartenir à plusieurs espaces ; @identifiant/chemin vise un sujet d’un autre espace.","url":"https://kerno.md/glossaire-mcp/#espace","inDefinedTermSet":"https://kerno.md/glossaire-mcp/#termes"},{"@type":"DefinedTerm","@id":"https://kerno.md/glossaire-mcp/#espace-de-travail-headless","name":"Espace de travail headless","description":"Un espace de travail sans interface imposée : il garde les données d’une équipe (projets, tâches, documents, décisions), et ce sont les agents IA de chacun qui les présentent à la demande, en tableau de projet, en documentation ou en mémoire. C’est ce qu’est Kerno. La définition complète.","url":"https://kerno.md/glossaire-mcp/#espace-de-travail-headless","inDefinedTermSet":"https://kerno.md/glossaire-mcp/#termes"},{"@type":"DefinedTerm","@id":"https://kerno.md/glossaire-mcp/#mcp","name":"MCP (Model Context Protocol)","description":"Protocole ouvert, lancé par Anthropic en 2024, qui permet à un assistant IA d’utiliser des outils et des données externes de façon standard. Un même serveur MCP sert Claude, ChatGPT, Codex, Cursor, Le Chat et bien d’autres.","url":"https://kerno.md/glossaire-mcp/#mcp","inDefinedTermSet":"https://kerno.md/glossaire-mcp/#termes"},{"@type":"DefinedTerm","@id":"https://kerno.md/glossaire-mcp/#memoire-agent","name":"Mémoire d’agent","description":"Ce qu’un agent retrouve d’une conversation à l’autre : préférences, décisions, état d’un travail. Elle peut être extraite automatiquement des conversations, ou écrite explicitement sous forme de documents, comme dans Kerno.","url":"https://kerno.md/glossaire-mcp/#memoire-agent","inDefinedTermSet":"https://kerno.md/glossaire-mcp/#termes"},{"@type":"DefinedTerm","@id":"https://kerno.md/glossaire-mcp/#memoire-integree","name":"Mémoire intégrée","description":"La mémoire propre à un assistant (celle de Claude, celle de ChatGPT…). Pratique, mais enfermée dans ce produit et dans ce compte : elle ne suit ni vers un autre outil, ni vers un collègue.","url":"https://kerno.md/glossaire-mcp/#memoire-integree","inDefinedTermSet":"https://kerno.md/glossaire-mcp/#termes"},{"@type":"DefinedTerm","@id":"https://kerno.md/glossaire-mcp/#oauth","name":"OAuth 2.1","description":"Protocole d’autorisation : au lieu de copier une clé, vous cliquez sur « Autoriser » dans la console du service, et l’outil reçoit un accès limité et révocable. C’est la méthode recommandée pour les serveurs MCP distants.","url":"https://kerno.md/glossaire-mcp/#oauth","inDefinedTermSet":"https://kerno.md/glossaire-mcp/#termes"},{"@type":"DefinedTerm","@id":"https://kerno.md/glossaire-mcp/#outil","name":"Outil MCP","description":"Une action qu’un serveur MCP propose à l’assistant, avec un nom et une description. Kerno en propose une quinzaine : memory_list, memory_read, memory_write, memory_share… Chacun se déclare en lecture ou en écriture.","url":"https://kerno.md/glossaire-mcp/#outil","inDefinedTermSet":"https://kerno.md/glossaire-mcp/#termes"},{"@type":"DefinedTerm","@id":"https://kerno.md/glossaire-mcp/#partage","name":"Partage","description":"Accès donné à une personne ou une organisation sur un dossier ou un sujet de votre espace, en lecture, en ajout ou en écriture, avec une date de fin si besoin.","url":"https://kerno.md/glossaire-mcp/#partage","inDefinedTermSet":"https://kerno.md/glossaire-mcp/#termes"},{"@type":"DefinedTerm","@id":"https://kerno.md/glossaire-mcp/#rag","name":"RAG et recherche vectorielle","description":"Technique qui cherche des passages proches par le sens (vecteurs) pour les donner au modèle. Kerno cherche pour l’instant dans le texte intégral ; les sujets sont courts et nommés, ce qui suffit souvent.","url":"https://kerno.md/glossaire-mcp/#rag","inDefinedTermSet":"https://kerno.md/glossaire-mcp/#termes"},{"@type":"DefinedTerm","@id":"https://kerno.md/glossaire-mcp/#serveur-distant","name":"Serveur MCP distant","description":"Serveur MCP accessible par une URL, en HTTPS, plutôt que lancé sur votre machine. Il marche sur le web, sur mobile et sur tous vos appareils, sans installation.","url":"https://kerno.md/glossaire-mcp/#serveur-distant","inDefinedTermSet":"https://kerno.md/glossaire-mcp/#termes"},{"@type":"DefinedTerm","@id":"https://kerno.md/glossaire-mcp/#streamable-http","name":"Streamable HTTP","description":"Transport standard des serveurs MCP distants : de simples requêtes HTTPS, avec réponses en flux si besoin. Il remplace l’ancien transport SSE.","url":"https://kerno.md/glossaire-mcp/#streamable-http","inDefinedTermSet":"https://kerno.md/glossaire-mcp/#termes"},{"@type":"DefinedTerm","@id":"https://kerno.md/glossaire-mcp/#sujet","name":"Sujet","description":"L’unité de donnée de Kerno : un document court, nommé par un chemin (atlas/decisions), dont chaque écriture crée une version. Un sujet commence par une ligne de résumé.","url":"https://kerno.md/glossaire-mcp/#sujet","inDefinedTermSet":"https://kerno.md/glossaire-mcp/#termes"}]}]}</script>
+</head>
+<body>
+<a class="skip" href="#contenu">Aller au contenu</a>
+<header class="bar">
+  <div class="wrap bar-in">
+    <a class="logo" href="../" aria-label="Kerno, accueil"><svg class="logotype" viewBox="0 0 44 7" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path fill="currentColor" d="M7 0h1v1h-1zM43 0h1v1h-1zM7 1h1v1h-1zM43 1h1v1h-1zM0 2h1v1h-1zM4 2h1v1h-1zM7 2h1v1h-1zM10 2h1v1h-1zM13 2h2v1h-2zM17 2h1v1h-1zM19 2h2v1h-2zM22 2h3v1h-3zM28 2h2v1h-2zM34 2h2v1h-2zM37 2h1v1h-1zM41 2h3v1h-3zM7 3h1v1h-1zM9 3h1v1h-1zM12 3h1v1h-1zM15 3h1v1h-1zM17 3h2v1h-2zM22 3h1v1h-1zM25 3h1v1h-1zM27 3h1v1h-1zM30 3h1v1h-1zM34 3h1v1h-1zM36 3h1v1h-1zM38 3h1v1h-1zM40 3h1v1h-1zM43 3h1v1h-1zM7 4h2v1h-2zM12 4h4v1h-4zM17 4h1v1h-1zM22 4h1v1h-1zM25 4h1v1h-1zM27 4h1v1h-1zM30 4h1v1h-1zM34 4h1v1h-1zM36 4h1v1h-1zM38 4h1v1h-1zM40 4h1v1h-1zM43 4h1v1h-1zM7 5h1v1h-1zM9 5h1v1h-1zM12 5h1v1h-1zM17 5h1v1h-1zM22 5h1v1h-1zM25 5h1v1h-1zM27 5h1v1h-1zM30 5h1v1h-1zM34 5h1v1h-1zM36 5h1v1h-1zM38 5h1v1h-1zM40 5h1v1h-1zM43 5h1v1h-1zM0 6h1v1h-1zM4 6h1v1h-1zM7 6h1v1h-1zM10 6h1v1h-1zM13 6h3v1h-3zM17 6h1v1h-1zM22 6h1v1h-1zM25 6h1v1h-1zM28 6h2v1h-2zM34 6h1v1h-1zM36 6h1v1h-1zM38 6h1v1h-1zM41 6h3v1h-3z"/><path class="pt" d="M2 4h1v1h-1zM32 6h1v1h-1z"/></svg></a>
+    <nav class="bar-nav" aria-label="Navigation principale">
+      <ul class="nav-l"><li><a href="../#fonctionnement">Fonctionnement</a></li><li><a href="../securite/">Sécurité</a></li></ul>
+      <a class="nav-gh" href="https://github.com/EtienneLescot/kerno" aria-label="Code source de Kerno sur GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+      <details class="lang">
+        <summary aria-label="Langue : français. Changer de langue"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.25"/><path d="M2.75 10h14.5M10 2.75c2 2.1 3 4.5 3 7.25s-1 5.15-3 7.25c-2-2.1-3-4.5-3-7.25s1-5.15 3-7.25z"/></svg><span aria-hidden="true">FR</span></summary>
+        <ul class="lang-list">
+          <li><a href="../glossaire-mcp/" lang="fr" aria-current="true">Français</a></li>
+          <li><a href="../en/mcp-glossary/" hreflang="en" lang="en">English</a></li>
+        </ul>
+      </details>
+      
+      <a class="btn btn-light btn-sm bar-cta" href="../liste-attente/">Liste d’attente</a>
+      <details class="menu">
+        <summary aria-label="Menu"><svg class="m-open" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14"/></svg><svg class="m-close" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></summary>
+        <ul class="menu-list"><li><a href="../#fonctionnement">Fonctionnement</a></li><li><a href="../securite/">Sécurité</a></li><li><a href="https://github.com/EtienneLescot/kerno">GitHub</a></li><li class="menu-cta"><a href="../liste-attente/">Liste d’attente</a></li></ul>
+      </details>
+    </nav>
+  </div>
+</header>
+<main id="contenu" class="doc"><div class="wrap doc-wrap"><header class="doc-head">
+    <h1>Glossaire MCP et mémoire des agents IA</h1>
+    <p class="lead">MCP, connecteur, OAuth, DCR, mémoire intégrée, écriture conditionnelle : les termes utiles, en une phrase ou deux.</p>
+    
+    
+  </header><div class="prose">
+<p>Les mots des agents IA, de leur mémoire et du protocole MCP, expliqués simplement, avec ce qu’ils veulent dire dans Kerno.</p>
+<dl class="defs">
+  <div><dt id="agent">Agent IA</dt><dd>Un assistant qui ne se contente pas de répondre : il appelle des outils, lit et écrit des données, enchaîne des étapes. Claude Code, Codex ou Cursor sont des agents de code ; Claude, ChatGPT ou Le Chat le deviennent dès qu’ils utilisent des connecteurs.</dd></div>
+  <div><dt id="cle-api">Clé API</dt><dd>Secret qui identifie un outil auprès d’un service. Dans Kerno, une clé par outil ou par appareil, limitée si besoin à certains dossiers, révocable à tout moment ; Kerno n’en garde qu’une empreinte.</dd></div>
+  <div><dt id="cimd">CIMD (Client ID Metadata Document)</dt><dd>Façon pour un client OAuth de se présenter par une adresse web qui décrit qui il est, sans s’enregistrer au préalable. Recommandée par la spécification MCP récente ; Kerno l’accepte, comme le DCR.</dd></div>
+  <div><dt id="connecteur">Connecteur</dt><dd>Nom donné par Claude, ChatGPT, Le Chat ou Grok à un serveur MCP ajouté au compte. Un connecteur « personnalisé » est un serveur que vous ajoutez vous-même par son URL, comme <code>https://api.kerno.md/mcp</code>.</dd></div>
+  <div><dt id="contexte">Fenêtre de contexte</dt><dd>Ce que le modèle a sous les yeux pendant une conversation. Elle se vide à chaque nouvelle conversation : une mémoire sert à y remettre, au bon moment, ce qui compte.</dd></div>
+  <div><dt id="dcr">DCR (enregistrement dynamique du client)</dt><dd>Mécanisme OAuth (RFC 7591) par lequel un client s’enregistre tout seul auprès du serveur d’autorisation. Grâce à lui, ChatGPT, Le Chat ou Perplexity se connectent à Kerno sans identifiant à saisir.</dd></div>
+  <div><dt id="ecriture-conditionnelle">Écriture conditionnelle</dt><dd>Écriture qui précise la version qu’elle remplace. Si le sujet a changé entre-temps, elle est refusée avec le contenu à jour : deux agents ne s’écrasent pas l’un l’autre.</dd></div>
+  <div><dt id="espace">Espace</dt><dd>Dans Kerno, l’ensemble des sujets d’une équipe ou d’une organisation, avec ses membres, ses clés et sa facturation. On peut appartenir à plusieurs espaces ; <code>@identifiant/chemin</code> vise un sujet d’un autre espace.</dd></div>
+  <div><dt id="espace-de-travail-headless">Espace de travail headless</dt><dd>Un espace de travail sans interface imposée : il garde les données d’une équipe (projets, tâches, documents, décisions), et ce sont les agents IA de chacun qui les présentent à la demande, en tableau de projet, en documentation ou en mémoire. C’est ce qu’est Kerno. <a href="../espace-de-travail-headless/">La définition complète</a>.</dd></div>
+  <div><dt id="mcp">MCP (Model Context Protocol)</dt><dd>Protocole ouvert, lancé par Anthropic en 2024, qui permet à un assistant IA d’utiliser des outils et des données externes de façon standard. Un même serveur MCP sert Claude, ChatGPT, Codex, Cursor, Le Chat et bien d’autres.</dd></div>
+  <div><dt id="memoire-agent">Mémoire d’agent</dt><dd>Ce qu’un agent retrouve d’une conversation à l’autre : préférences, décisions, état d’un travail. Elle peut être extraite automatiquement des conversations, ou écrite explicitement sous forme de documents, comme dans Kerno.</dd></div>
+  <div><dt id="memoire-integree">Mémoire intégrée</dt><dd>La mémoire propre à un assistant (celle de Claude, celle de ChatGPT…). Pratique, mais enfermée dans ce produit et dans ce compte : elle ne suit ni vers un autre outil, ni vers un collègue.</dd></div>
+  <div><dt id="oauth">OAuth 2.1</dt><dd>Protocole d’autorisation : au lieu de copier une clé, vous cliquez sur « Autoriser » dans la console du service, et l’outil reçoit un accès limité et révocable. C’est la méthode recommandée pour les serveurs MCP distants.</dd></div>
+  <div><dt id="outil">Outil MCP</dt><dd>Une action qu’un serveur MCP propose à l’assistant, avec un nom et une description. Kerno en propose une quinzaine : <code>memory_list</code>, <code>memory_read</code>, <code>memory_write</code>, <code>memory_share</code>… Chacun se déclare en lecture ou en écriture.</dd></div>
+  <div><dt id="partage">Partage</dt><dd>Accès donné à une personne ou une organisation sur un dossier ou un sujet de votre espace, en lecture, en ajout ou en écriture, avec une date de fin si besoin.</dd></div>
+  <div><dt id="rag">RAG et recherche vectorielle</dt><dd>Technique qui cherche des passages proches par le sens (vecteurs) pour les donner au modèle. Kerno cherche pour l’instant dans le texte intégral ; les sujets sont courts et nommés, ce qui suffit souvent.</dd></div>
+  <div><dt id="serveur-distant">Serveur MCP distant</dt><dd>Serveur MCP accessible par une URL, en HTTPS, plutôt que lancé sur votre machine. Il marche sur le web, sur mobile et sur tous vos appareils, sans installation.</dd></div>
+  <div><dt id="streamable-http">Streamable HTTP</dt><dd>Transport standard des serveurs MCP distants : de simples requêtes HTTPS, avec réponses en flux si besoin. Il remplace l’ancien transport SSE.</dd></div>
+  <div><dt id="sujet">Sujet</dt><dd>L’unité de donnée de Kerno : un document court, nommé par un chemin (<code>atlas/decisions</code>), dont chaque écriture crée une version. Un sujet commence par une ligne de résumé.</dd></div>
+</dl>
+<p>Pour aller plus loin : <a href="../claude/">connecter Kerno à Claude</a>, <a href="../memoire-partagee-claude-chatgpt/">une mémoire partagée entre Claude et ChatGPT</a>, ou la <a href="../guides/">liste des guides</a>.</p>
+</div></div></main>
+<footer class="foot">
+  <div class="wrap foot-grid">
+    <div class="foot-brand">
+      <a class="logo" href="../" aria-label="Kerno, accueil"><svg class="logotype" viewBox="0 0 44 7" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path fill="currentColor" d="M7 0h1v1h-1zM43 0h1v1h-1zM7 1h1v1h-1zM43 1h1v1h-1zM0 2h1v1h-1zM4 2h1v1h-1zM7 2h1v1h-1zM10 2h1v1h-1zM13 2h2v1h-2zM17 2h1v1h-1zM19 2h2v1h-2zM22 2h3v1h-3zM28 2h2v1h-2zM34 2h2v1h-2zM37 2h1v1h-1zM41 2h3v1h-3zM7 3h1v1h-1zM9 3h1v1h-1zM12 3h1v1h-1zM15 3h1v1h-1zM17 3h2v1h-2zM22 3h1v1h-1zM25 3h1v1h-1zM27 3h1v1h-1zM30 3h1v1h-1zM34 3h1v1h-1zM36 3h1v1h-1zM38 3h1v1h-1zM40 3h1v1h-1zM43 3h1v1h-1zM7 4h2v1h-2zM12 4h4v1h-4zM17 4h1v1h-1zM22 4h1v1h-1zM25 4h1v1h-1zM27 4h1v1h-1zM30 4h1v1h-1zM34 4h1v1h-1zM36 4h1v1h-1zM38 4h1v1h-1zM40 4h1v1h-1zM43 4h1v1h-1zM7 5h1v1h-1zM9 5h1v1h-1zM12 5h1v1h-1zM17 5h1v1h-1zM22 5h1v1h-1zM25 5h1v1h-1zM27 5h1v1h-1zM30 5h1v1h-1zM34 5h1v1h-1zM36 5h1v1h-1zM38 5h1v1h-1zM40 5h1v1h-1zM43 5h1v1h-1zM0 6h1v1h-1zM4 6h1v1h-1zM7 6h1v1h-1zM10 6h1v1h-1zM13 6h3v1h-3zM17 6h1v1h-1zM22 6h1v1h-1zM25 6h1v1h-1zM28 6h2v1h-2zM34 6h1v1h-1zM36 6h1v1h-1zM38 6h1v1h-1zM41 6h3v1h-3z"/><path class="pt" d="M2 4h1v1h-1zM32 6h1v1h-1z"/></svg></a>
+      <p>L’espace de travail headless. Pour mettre tout le monde à la page.</p>
+    </div>
+    <nav aria-labelledby="f-produit">
+      <h2 id="f-produit" class="foot-h">Produit</h2>
+      <ul>
+        <li><a href="../#fonctionnement">Fonctionnement</a></li>
+        <li><a href="../#souverainete">Vos données</a></li>
+        <li><a href="../#questions">Questions</a></li>
+        <li><a href="../claude/">Kerno dans Claude</a></li>
+        <li><a href="../antigravity/">Kerno dans Antigravity</a></li>
+        <li><a href="../gestion-de-projet-agent-ia/">Kerno pour vos projets</a></li>
+        <li><a href="../cas-d-usage/">Cas d’usage</a></li>
+        <li><a href="../guides/">Guides</a></li>
+        <li><a href="../developpeurs/">Développeurs</a></li>
+        <li><a href="https://github.com/EtienneLescot/kerno">Code source (GitHub)</a></li>
+      </ul>
+    </nav>
+    <nav aria-labelledby="f-legal">
+      <h2 id="f-legal" class="foot-h">Légal</h2>
+      <ul>
+        <li><a href="../mentions-legales/">Mentions légales</a></li>
+        <li><a href="../cgu/">Conditions générales</a></li>
+        <li><a href="../retractation/">Rétractation</a></li>
+        <li><a href="../confidentialite/">Confidentialité</a></li>
+        <li><a href="../dpa/">Traitement des données (DPA)</a></li>
+        <li><a href="../export/">Export des données</a></li>
+      </ul>
+    </nav>
+    <nav aria-labelledby="f-contact">
+      <h2 id="f-contact" class="foot-h">Contact</h2>
+      <ul>
+        <li><a href="mailto:contact@kerno.md">contact@kerno.md</a></li>
+        <li><a href="mailto:support@kerno.md">support@kerno.md</a></li>
+        <li><a href="../securite/#signaler">Signaler une vulnérabilité</a></li>
+        <li><a href="../cgu/#signalement">Signaler un contenu illicite</a></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="wrap foot-base">
+    <p>© 2026 Kerno. Site hébergé par GitHub Pages.</p>
+    <p><a href="https://github.com/EtienneLescot/kerno">Logiciel libre sous licence AGPL-3.0</a></p>
+    <p>Aucune mesure d’audience par Kerno.</p>
+    <p><a class="foot-lang" href="../en/mcp-glossary/" hreflang="en" lang="en">English</a></p>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,7 @@
+# Kerno
+
+> Open-source workspace for AI assistants.
+
+- [Source code](https://github.com/EtienneLescot/kerno)
+- [Guides](https://kerno.md/en/guides/)
+- [Waiting list](https://kerno.md/en/waiting-list/)

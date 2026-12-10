@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shared memory between Claude and ChatGPT · Kerno</title>
+<meta name="description" content="Give Claude, ChatGPT, Claude Code and Codex the same memory: one shared MCP server, versioned topics, hosted in Paris. Set up in three steps, then check.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://kerno.md/en/shared-memory-claude-chatgpt/">
+<link rel="alternate" hreflang="fr" href="https://kerno.md/memoire-partagee-claude-chatgpt/">
+<link rel="alternate" hreflang="en" href="https://kerno.md/en/shared-memory-claude-chatgpt/">
+<link rel="alternate" hreflang="x-default" href="https://kerno.md/memoire-partagee-claude-chatgpt/">
+<meta name="theme-color" content="#0B2E8C">
+<meta name="color-scheme" content="light dark">
+<link rel="preload" href="../../assets/inter-latin-wght-normal.3100e775e8.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/inter-tight-latin-wght-normal.77fefe8ca1.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/site.a616397d2a.css">
+<link rel="icon" href="../../favicon.ico" sizes="32x32">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<link rel="manifest" href="../../site.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Kerno">
+<meta property="og:locale" content="en_GB">
+<meta property="og:locale:alternate" content="fr_FR">
+
+<meta property="og:title" content="Shared memory between Claude and ChatGPT · Kerno">
+<meta property="og:description" content="Give Claude, ChatGPT, Claude Code and Codex the same memory: one shared MCP server, versioned topics, hosted in Paris. Set up in three steps, then check.">
+<meta property="og:url" content="https://kerno.md/en/shared-memory-claude-chatgpt/">
+<meta property="og:image" content="https://kerno.md/og-image.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Kerno. Switch tools, keep the thread. The headless workspace. To get everyone on the same page. Hosted in France.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://kerno.md/#organisation","name":"Kerno","url":"https://kerno.md/","logo":{"@type":"ImageObject","url":"https://kerno.md/icon-512.png","width":512,"height":512},"email":"contact@kerno.md","contactPoint":[{"@type":"ContactPoint","contactType":"customer support","email":"support@kerno.md","availableLanguage":["fr","en"]}]},{"@type":"WebSite","@id":"https://kerno.md/#site","url":"https://kerno.md/","name":"Kerno","inLanguage":["fr-FR","en-GB"],"publisher":{"@id":"https://kerno.md/#organisation"}},{"@type":"WebPage","@id":"https://kerno.md/en/shared-memory-claude-chatgpt/#page","url":"https://kerno.md/en/shared-memory-claude-chatgpt/","name":"Shared memory between Claude and ChatGPT","description":"Give Claude, ChatGPT, Claude Code and Codex the same memory: one shared MCP server, versioned topics, hosted in Paris. Set up in three steps, then check.","inLanguage":"en-GB","isPartOf":{"@id":"https://kerno.md/#site"},"dateModified":"2026-12-10","breadcrumb":{"@id":"https://kerno.md/en/shared-memory-claude-chatgpt/#fil"}},{"@type":"BreadcrumbList","@id":"https://kerno.md/en/shared-memory-claude-chatgpt/#fil","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://kerno.md/en/"},{"@type":"ListItem","position":2,"name":"Shared memory between Claude and ChatGPT","item":"https://kerno.md/en/shared-memory-claude-chatgpt/"}]},{"@type":"FAQPage","@id":"https://kerno.md/en/shared-memory-claude-chatgpt/#faq","url":"https://kerno.md/en/shared-memory-claude-chatgpt/","inLanguage":"en-GB","isPartOf":{"@id":"https://kerno.md/en/shared-memory-claude-chatgpt/#page"},"mainEntity":[{"@type":"Question","name":"Can Claude read ChatGPT’s memory?","acceptedAnswer":{"@type":"Answer","text":"No. The built-in memories of Claude and ChatGPT each stay in their own product. To share context, both need a third-party memory they can query, such as Kerno over MCP."}},{"@type":"Question","name":"Do I have to copy my old memories into Kerno?","acceptedAnswer":{"@type":"Answer","text":"It is not required. Ask each assistant: “summarise what you know about my projects and save it to Kerno”, then review the result."}},{"@type":"Question","name":"How much does it cost?","acceptedAnswer":{"@type":"Answer","text":"The free plan includes 25,000 operations per month and 100 MB of memory, no credit card. Beyond that, billing is pay as you go, see pricing."}}]}]}</script>
+</head>
+<body>
+<a class="skip" href="#contenu">Skip to content</a>
+<header class="bar">
+  <div class="wrap bar-in">
+    <a class="logo" href="../../en/" aria-label="Kerno, home"><svg class="logotype" viewBox="0 0 44 7" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path fill="currentColor" d="M7 0h1v1h-1zM43 0h1v1h-1zM7 1h1v1h-1zM43 1h1v1h-1zM0 2h1v1h-1zM4 2h1v1h-1zM7 2h1v1h-1zM10 2h1v1h-1zM13 2h2v1h-2zM17 2h1v1h-1zM19 2h2v1h-2zM22 2h3v1h-3zM28 2h2v1h-2zM34 2h2v1h-2zM37 2h1v1h-1zM41 2h3v1h-3zM7 3h1v1h-1zM9 3h1v1h-1zM12 3h1v1h-1zM15 3h1v1h-1zM17 3h2v1h-2zM22 3h1v1h-1zM25 3h1v1h-1zM27 3h1v1h-1zM30 3h1v1h-1zM34 3h1v1h-1zM36 3h1v1h-1zM38 3h1v1h-1zM40 3h1v1h-1zM43 3h1v1h-1zM7 4h2v1h-2zM12 4h4v1h-4zM17 4h1v1h-1zM22 4h1v1h-1zM25 4h1v1h-1zM27 4h1v1h-1zM30 4h1v1h-1zM34 4h1v1h-1zM36 4h1v1h-1zM38 4h1v1h-1zM40 4h1v1h-1zM43 4h1v1h-1zM7 5h1v1h-1zM9 5h1v1h-1zM12 5h1v1h-1zM17 5h1v1h-1zM22 5h1v1h-1zM25 5h1v1h-1zM27 5h1v1h-1zM30 5h1v1h-1zM34 5h1v1h-1zM36 5h1v1h-1zM38 5h1v1h-1zM40 5h1v1h-1zM43 5h1v1h-1zM0 6h1v1h-1zM4 6h1v1h-1zM7 6h1v1h-1zM10 6h1v1h-1zM13 6h3v1h-3zM17 6h1v1h-1zM22 6h1v1h-1zM25 6h1v1h-1zM28 6h2v1h-2zM34 6h1v1h-1zM36 6h1v1h-1zM38 6h1v1h-1zM41 6h3v1h-3z"/><path class="pt" d="M2 4h1v1h-1zM32 6h1v1h-1z"/></svg></a>
+    <nav class="bar-nav" aria-label="Main navigation">
+      <ul class="nav-l"><li><a href="../../en/#how-it-works">How it works</a></li><li><a href="../../en/security/">Security</a></li></ul>
+      <a class="nav-gh" href="https://github.com/EtienneLescot/kerno" aria-label="Kerno source code on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+      <details class="lang">
+        <summary aria-label="Language: English. Change language"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.25"/><path d="M2.75 10h14.5M10 2.75c2 2.1 3 4.5 3 7.25s-1 5.15-3 7.25c-2-2.1-3-4.5-3-7.25s1-5.15 3-7.25z"/></svg><span aria-hidden="true">EN</span></summary>
+        <ul class="lang-list">
+          <li><a href="../../en/shared-memory-claude-chatgpt/" lang="en" aria-current="true">English</a></li>
+          <li><a href="../../memoire-partagee-claude-chatgpt/" hreflang="fr" lang="fr">Français</a></li>
+        </ul>
+      </details>
+      
+      <a class="btn btn-light btn-sm bar-cta" href="../../en/waiting-list/">Waiting list</a>
+      <details class="menu">
+        <summary aria-label="Menu"><svg class="m-open" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14"/></svg><svg class="m-close" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></summary>
+        <ul class="menu-list"><li><a href="../../en/#how-it-works">How it works</a></li><li><a href="../../en/security/">Security</a></li><li><a href="https://github.com/EtienneLescot/kerno">GitHub</a></li><li class="menu-cta"><a href="../../en/waiting-list/">Waiting list</a></li></ul>
+      </details>
+    </nav>
+  </div>
+</header>
+<main id="contenu" class="doc"><div class="wrap doc-wrap"><header class="doc-head">
+    <h1>Shared memory between Claude and ChatGPT</h1>
+    <p class="lead">Claude and ChatGPT forget what the other knows. Plug them into the same memory, over MCP, and stop re-explaining everything when you switch tools.</p>
+    
+    
+  </header><div class="prose">
+<p>Claude and ChatGPT each have their own memory, and the two never talk. What you explained to one, the other does not know. Kerno, the headless workspace, plugs into both through the MCP protocol and serves as their common memory: both assistants reread your decisions, preferences and project status there, and save what should last.</p>
+
+<h2 id="problem">Why built-in memories are not enough</h2>
+<p>Claude’s memory stays in Claude, ChatGPT’s stays in ChatGPT. Neither exports to the other, neither can be shared with a colleague who uses another tool, and neither keeps a history of what changed. As soon as you switch tools, or a colleague picks up the work, everything has to be explained again.</p>
+
+<h2 id="principle">The idea: a memory outside the assistants</h2>
+<p>Kerno organises memory into <strong>topics</strong>, short documents named by a path, such as <code>atlas/decisions</code> or <code>me/camille/preferences</code>. Every write creates a version: who wrote what, from which tool, and what changed. Assistants reach these topics through MCP tools (<code>memory_list</code>, <code>memory_read</code>, <code>memory_write</code>…), as they would read a file.</p>
+<p>The same Kerno account plugs into Claude, ChatGPT, Claude Code, Codex, Cursor, Le Chat or your scripts. What one tool writes, the others read back.</p>
+
+<h2 id="setup">Set up in three steps</h2>
+<ol>
+  <li><a href="../../en/waiting-list/">Join the waiting list</a> on Kerno (email link, GitHub or Google). The free plan includes 25,000 operations per month and 100 MB of memory.</li>
+  <li>In Claude, add the custom connector <code>https://api.kerno.md/mcp</code>: see <a href="../../en/claude/">Connect Kerno to Claude</a>.</li>
+  <li>In ChatGPT, add the same MCP server: see <a href="../../en/chatgpt/">Connect Kerno to ChatGPT</a>. On the OpenAI side, Codex (command line, editor and app) connects with <code>codex mcp add kerno --url https://api.kerno.md/mcp</code>.</li>
+</ol>
+<p>Each connection goes through an OAuth authorisation in the Kerno console: no key to copy, and every access stays visible and revocable.</p>
+
+<h2 id="try">Check that the memory is shared</h2>
+<ol>
+  <li>In Claude: “Note in Kerno that the Atlas launch is set for 3 March.”</li>
+  <li>In ChatGPT or Codex: “What did we decide about the Atlas launch? Check Kerno.”</li>
+  <li>Change the date in one, reread in the other: “What changed in the Atlas decisions?” The assistant shows both versions.</li>
+</ol>
+
+<h2 id="status">What works today, tool by tool</h2>
+<div class="table" role="region" aria-label="What works today, tool by tool" tabindex="0">
+<table>
+  <thead><tr><th>Tool</th><th>Connection</th><th>Memory without naming Kerno</th></tr></thead>
+  <tbody>
+    <tr><td>Claude Code (plugin)</td><td>tested</td><td>yes, tested</td></tr>
+    <tr><td>Codex</td><td>tested</td><td>yes, tested</td></tr>
+    <tr><td>Claude (web, Desktop)</td><td>tested</td><td>yes, tested</td></tr>
+    <tr><td>ChatGPT</td><td>not tested by the Kerno team yet</td><td>unknown: name Kerno if needed</td></tr>
+  </tbody>
+</table>
+</div>
+<p>If an assistant answers from its built-in memory alone, a phrase such as “check Kerno” is enough for it to use Kerno. The full list, with Le Chat, Grok and Perplexity, is on the <a href="../../en/guides/">Guides</a> page.</p>
+
+<h2 id="your-data">Where your data goes</h2>
+<p>Kerno stores topics in Paris, with Scaleway, and reads neither your conversations nor your files. When an assistant reads a topic, its content enters the conversation, at that assistant’s provider (Anthropic, OpenAI…), under its own terms. Only write to Kerno what you would be willing to give your assistants.</p>
+
+<h2 id="faq">Frequently asked questions</h2>
+<h3>Can Claude read ChatGPT’s memory?</h3>
+<p>No. The built-in memories of Claude and ChatGPT each stay in their own product. To share context, both need a third-party memory they can query, such as Kerno over MCP.</p>
+<h3>Do I have to copy my old memories into Kerno?</h3>
+<p>It is not required. Ask each assistant: “summarise what you know about my projects and save it to Kerno”, then review the result.</p>
+<h3>How much does it cost?</h3>
+<p>The free plan includes 25,000 operations per month and 100 MB of memory, no credit card. Beyond that, billing is pay as you go, see <a href="../../en/#pricing">pricing</a>.</p>
+</div></div></main>
+<footer class="foot">
+  <div class="wrap foot-grid">
+    <div class="foot-brand">
+      <a class="logo" href="../../en/" aria-label="Kerno, home"><svg class="logotype" viewBox="0 0 44 7" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path fill="currentColor" d="M7 0h1v1h-1zM43 0h1v1h-1zM7 1h1v1h-1zM43 1h1v1h-1zM0 2h1v1h-1zM4 2h1v1h-1zM7 2h1v1h-1zM10 2h1v1h-1zM13 2h2v1h-2zM17 2h1v1h-1zM19 2h2v1h-2zM22 2h3v1h-3zM28 2h2v1h-2zM34 2h2v1h-2zM37 2h1v1h-1zM41 2h3v1h-3zM7 3h1v1h-1zM9 3h1v1h-1zM12 3h1v1h-1zM15 3h1v1h-1zM17 3h2v1h-2zM22 3h1v1h-1zM25 3h1v1h-1zM27 3h1v1h-1zM30 3h1v1h-1zM34 3h1v1h-1zM36 3h1v1h-1zM38 3h1v1h-1zM40 3h1v1h-1zM43 3h1v1h-1zM7 4h2v1h-2zM12 4h4v1h-4zM17 4h1v1h-1zM22 4h1v1h-1zM25 4h1v1h-1zM27 4h1v1h-1zM30 4h1v1h-1zM34 4h1v1h-1zM36 4h1v1h-1zM38 4h1v1h-1zM40 4h1v1h-1zM43 4h1v1h-1zM7 5h1v1h-1zM9 5h1v1h-1zM12 5h1v1h-1zM17 5h1v1h-1zM22 5h1v1h-1zM25 5h1v1h-1zM27 5h1v1h-1zM30 5h1v1h-1zM34 5h1v1h-1zM36 5h1v1h-1zM38 5h1v1h-1zM40 5h1v1h-1zM43 5h1v1h-1zM0 6h1v1h-1zM4 6h1v1h-1zM7 6h1v1h-1zM10 6h1v1h-1zM13 6h3v1h-3zM17 6h1v1h-1zM22 6h1v1h-1zM25 6h1v1h-1zM28 6h2v1h-2zM34 6h1v1h-1zM36 6h1v1h-1zM38 6h1v1h-1zM41 6h3v1h-3z"/><path class="pt" d="M2 4h1v1h-1zM32 6h1v1h-1z"/></svg></a>
+      <p>The headless workspace. To get everyone on the same page.</p>
+    </div>
+    <nav aria-labelledby="f-produit">
+      <h2 id="f-produit" class="foot-h">Product</h2>
+      <ul>
+        <li><a href="../../en/#how-it-works">How it works</a></li>
+        <li><a href="../../en/#sovereignty">Your data</a></li>
+        <li><a href="../../en/#faq">FAQ</a></li>
+        <li><a href="../../en/claude/">Kerno in Claude</a></li>
+        <li><a href="../../en/antigravity/">Kerno in Antigravity</a></li>
+        <li><a href="../../en/ai-agent-project-management/">Kerno for your projects</a></li>
+        <li><a href="../../en/use-cases/">Use cases</a></li>
+        <li><a href="../../en/guides/">Guides</a></li>
+        <li><a href="../../en/developers/">Developers</a></li>
+        <li><a href="https://github.com/EtienneLescot/kerno">Source code (GitHub)</a></li>
+      </ul>
+    </nav>
+    <nav aria-labelledby="f-legal">
+      <h2 id="f-legal" class="foot-h">Legal</h2>
+      <ul>
+        <li><a href="../../en/legal-notice/">Legal notice</a></li>
+        <li><a href="../../en/terms/">Terms and conditions</a></li>
+        <li><a href="../../en/withdrawal/">Withdrawal</a></li>
+        <li><a href="../../en/privacy/">Privacy</a></li>
+        <li><a href="../../en/dpa/">Data processing (DPA)</a></li>
+        <li><a href="../../en/export/">Data export</a></li>
+      </ul>
+    </nav>
+    <nav aria-labelledby="f-contact">
+      <h2 id="f-contact" class="foot-h">Contact</h2>
+      <ul>
+        <li><a href="mailto:contact@kerno.md">contact@kerno.md</a></li>
+        <li><a href="mailto:support@kerno.md">support@kerno.md</a></li>
+        <li><a href="../../en/security/#report">Report a vulnerability</a></li>
+        <li><a href="../../en/terms/#reporting">Report illegal content</a></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="wrap foot-base">
+    <p>© 2026 Kerno. Website hosted on GitHub Pages.</p>
+    <p><a href="https://github.com/EtienneLescot/kerno">Open source under the AGPL-3.0 licence</a></p>
+    <p>Kerno does not track visits.</p>
+    <p><a class="foot-lang" href="../../memoire-partagee-claude-chatgpt/" hreflang="fr" lang="fr">Français</a></p>
+  </div>
+</footer>
+</body>
+</html>

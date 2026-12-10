@@ -1,0 +1,5 @@
+# kerno.md
+User-agent: *
+Allow: /
+
+Sitemap: https://kerno.md/sitemap.xml

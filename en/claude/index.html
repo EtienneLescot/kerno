@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connect Kerno to Claude, Claude Code and Codex · Kerno</title>
+<meta name="description" content="Connect Kerno to Claude: OAuth connector at https://api.kerno.md/mcp, Claude Code plugin, Codex, ChatGPT, Cursor, MCP clients with an API key. Default memory.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://kerno.md/en/claude/">
+<link rel="alternate" hreflang="fr" href="https://kerno.md/claude/">
+<link rel="alternate" hreflang="en" href="https://kerno.md/en/claude/">
+<link rel="alternate" hreflang="x-default" href="https://kerno.md/claude/">
+<meta name="theme-color" content="#0B2E8C">
+<meta name="color-scheme" content="light dark">
+<link rel="preload" href="../../assets/inter-latin-wght-normal.3100e775e8.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/inter-tight-latin-wght-normal.77fefe8ca1.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/site.a616397d2a.css">
+<link rel="icon" href="../../favicon.ico" sizes="32x32">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<link rel="manifest" href="../../site.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Kerno">
+<meta property="og:locale" content="en_GB">
+<meta property="og:locale:alternate" content="fr_FR">
+
+<meta property="og:title" content="Connect Kerno to Claude, Claude Code and Codex · Kerno">
+<meta property="og:description" content="Connect Kerno to Claude: OAuth connector at https://api.kerno.md/mcp, Claude Code plugin, Codex, ChatGPT, Cursor, MCP clients with an API key. Default memory.">
+<meta property="og:url" content="https://kerno.md/en/claude/">
+<meta property="og:image" content="https://kerno.md/og-image.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Kerno. Switch tools, keep the thread. The headless workspace. To get everyone on the same page. Hosted in France.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://kerno.md/#organisation","name":"Kerno","url":"https://kerno.md/","logo":{"@type":"ImageObject","url":"https://kerno.md/icon-512.png","width":512,"height":512},"email":"contact@kerno.md","contactPoint":[{"@type":"ContactPoint","contactType":"customer support","email":"support@kerno.md","availableLanguage":["fr","en"]}]},{"@type":"WebSite","@id":"https://kerno.md/#site","url":"https://kerno.md/","name":"Kerno","inLanguage":["fr-FR","en-GB"],"publisher":{"@id":"https://kerno.md/#organisation"}},{"@type":"WebPage","@id":"https://kerno.md/en/claude/#page","url":"https://kerno.md/en/claude/","name":"Connect Kerno to Claude, Claude Code and Codex","description":"Connect Kerno to Claude: OAuth connector at https://api.kerno.md/mcp, Claude Code plugin, Codex, ChatGPT, Cursor, MCP clients with an API key. Default memory.","inLanguage":"en-GB","isPartOf":{"@id":"https://kerno.md/#site"},"dateModified":"2026-12-10","breadcrumb":{"@id":"https://kerno.md/en/claude/#fil"}},{"@type":"BreadcrumbList","@id":"https://kerno.md/en/claude/#fil","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://kerno.md/en/"},{"@type":"ListItem","position":2,"name":"Connect Kerno to Claude, Claude Code and Codex","item":"https://kerno.md/en/claude/"}]}]}</script>
+</head>
+<body>
+<a class="skip" href="#contenu">Skip to content</a>
+<header class="bar">
+  <div class="wrap bar-in">
+    <a class="logo" href="../../en/" aria-label="Kerno, home"><svg class="logotype" viewBox="0 0 44 7" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path fill="currentColor" d="M7 0h1v1h-1zM43 0h1v1h-1zM7 1h1v1h-1zM43 1h1v1h-1zM0 2h1v1h-1zM4 2h1v1h-1zM7 2h1v1h-1zM10 2h1v1h-1zM13 2h2v1h-2zM17 2h1v1h-1zM19 2h2v1h-2zM22 2h3v1h-3zM28 2h2v1h-2zM34 2h2v1h-2zM37 2h1v1h-1zM41 2h3v1h-3zM7 3h1v1h-1zM9 3h1v1h-1zM12 3h1v1h-1zM15 3h1v1h-1zM17 3h2v1h-2zM22 3h1v1h-1zM25 3h1v1h-1zM27 3h1v1h-1zM30 3h1v1h-1zM34 3h1v1h-1zM36 3h1v1h-1zM38 3h1v1h-1zM40 3h1v1h-1zM43 3h1v1h-1zM7 4h2v1h-2zM12 4h4v1h-4zM17 4h1v1h-1zM22 4h1v1h-1zM25 4h1v1h-1zM27 4h1v1h-1zM30 4h1v1h-1zM34 4h1v1h-1zM36 4h1v1h-1zM38 4h1v1h-1zM40 4h1v1h-1zM43 4h1v1h-1zM7 5h1v1h-1zM9 5h1v1h-1zM12 5h1v1h-1zM17 5h1v1h-1zM22 5h1v1h-1zM25 5h1v1h-1zM27 5h1v1h-1zM30 5h1v1h-1zM34 5h1v1h-1zM36 5h1v1h-1zM38 5h1v1h-1zM40 5h1v1h-1zM43 5h1v1h-1zM0 6h1v1h-1zM4 6h1v1h-1zM7 6h1v1h-1zM10 6h1v1h-1zM13 6h3v1h-3zM17 6h1v1h-1zM22 6h1v1h-1zM25 6h1v1h-1zM28 6h2v1h-2zM34 6h1v1h-1zM36 6h1v1h-1zM38 6h1v1h-1zM41 6h3v1h-3z"/><path class="pt" d="M2 4h1v1h-1zM32 6h1v1h-1z"/></svg></a>
+    <nav class="bar-nav" aria-label="Main navigation">
+      <ul class="nav-l"><li><a href="../../en/#how-it-works">How it works</a></li><li><a href="../../en/security/">Security</a></li></ul>
+      <a class="nav-gh" href="https://github.com/EtienneLescot/kerno" aria-label="Kerno source code on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+      <details class="lang">
+        <summary aria-label="Language: English. Change language"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.25"/><path d="M2.75 10h14.5M10 2.75c2 2.1 3 4.5 3 7.25s-1 5.15-3 7.25c-2-2.1-3-4.5-3-7.25s1-5.15 3-7.25z"/></svg><span aria-hidden="true">EN</span></summary>
+        <ul class="lang-list">
+          <li><a href="../../en/claude/" lang="en" aria-current="true">English</a></li>
+          <li><a href="../../claude/" hreflang="fr" lang="fr">Français</a></li>
+        </ul>
+      </details>
+      
+      <a class="btn btn-light btn-sm bar-cta" href="../../en/waiting-list/">Waiting list</a>
+      <details class="menu">
+        <summary aria-label="Menu"><svg class="m-open" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14"/></svg><svg class="m-close" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></summary>
+        <ul class="menu-list"><li><a href="../../en/#how-it-works">How it works</a></li><li><a href="../../en/security/">Security</a></li><li><a href="https://github.com/EtienneLescot/kerno">GitHub</a></li><li class="menu-cta"><a href="../../en/waiting-list/">Waiting list</a></li></ul>
+      </details>
+    </nav>
+  </div>
+</header>
+<main id="contenu" class="doc"><div class="wrap doc-wrap"><header class="doc-head">
+    <h1>Connect Kerno to Claude, Claude Code and Codex</h1>
+    <p class="lead">Connect Kerno to Claude (web, Desktop, mobile), Claude Code, Codex, ChatGPT or any MCP client in a minute, and what your agent does with it.</p>
+    
+    
+  </header><div class="prose">
+<p>Once connected, your agent uses Kerno by default: it rereads your decisions, preferences and the state of your projects before answering, and saves what should last. This is automatic, on claude.ai as in Claude Code with the plugin.</p>
+
+<h2 id="claude-ai">Claude on the web and in the Desktop app</h2>
+<ol>
+  <li>On <a href="https://claude.ai/customize/connectors">claude.ai</a> or in the Claude Desktop app, open <strong>Customize › Connectors</strong>.</li>
+  <li>Click <strong>+ Add</strong>, then <strong>Add custom connector</strong> (on the free plan: <strong>Add custom connector</strong> directly).</li>
+  <li>Name: <code>Kerno</code>. Server URL: <code>https://api.kerno.md/mcp</code>. Keep the default authentication settings and confirm.</li>
+  <li>Click <strong>Connect</strong>. The Kerno console opens: sign in with an email link, GitHub or Google (on first sign-in, tick the terms box, and the business use box if it applies to you, to create your workspace in one click), choose <em>Read and save</em> or <em>Read only</em> access, then click <strong>Authorize</strong>.</li>
+  <li>In a conversation, the <strong>+</strong> button › <strong>Plugins</strong> (or <strong>Connectors</strong>, depending on the version) shows Kerno, enabled. No key to paste.</li>
+</ol>
+<p>The connector is tied to your Claude account: added once, it works on the web, in the Desktop app and in Cowork. Claude’s free plan allows a single custom connector.</p>
+<p><strong>Good to know</strong>: on claude.ai and in the app, Claude uses Kerno without you having to name it. If it ever answers from its built-in memory alone, one phrase is enough: “check Kerno for what we decided about Atlas”, “note in Kerno that the launch is set for 3 March”.</p>
+<p id="workspaces"><strong>Several workspaces</strong>: one connector is enough. The workspace you pick when authorising becomes the default one, and the connector also reaches every other workspace you are a member of, including those you join later. Without a prefix, a path targets the default workspace; <code>@workspace-id/path</code> targets another of your workspaces, like a folder shared by another organisation. Each author shows up under a readable name, for example “Camille via Claude”; for another organisation, only its identifier and its tool are shown.</p>
+<p><strong>Claude Team or Enterprise</strong>: an owner of the organisation first adds Kerno in <strong>Organization settings › Connectors</strong> (<strong>Add</strong>, then <strong>Custom</strong>, same URL). Each member then opens <strong>Customize › Connectors</strong>, chooses Kerno and clicks <strong>Connect</strong> to link their own workspace.</p>
+
+<h2 id="mobile">Claude on mobile</h2>
+<p>Add the connector once on the web or in the Desktop app (the mobile app cannot add it). It then appears on its own in the iOS or Android app, with the same account: check that it is enabled in the <strong>+</strong> menu of a conversation.</p>
+
+<h2 id="claude-code">Claude Code</h2>
+<ol>
+  <li>In Claude Code, install the Kerno plugin:
+<pre><code>/plugin marketplace add EtienneLescot/kerno-claude-code
+/plugin install kerno@kerno</code></pre></li>
+  <li>Restart Claude Code, type <code>/mcp</code>, select <code>kerno</code> then <strong>Authenticate</strong>. The browser opens the Kerno console: choose your default workspace and click <strong>Authorize</strong>.</li>
+</ol>
+<p>The plugin adds the server, a “default memory” skill and a reminder at the start of each session: Claude Code rereads and saves to Kerno without you having to ask. No key to paste. In the terminal and on the web, Claude Code also sees the connector added on claude.ai, under the name <code>claude.ai Kerno</code>. The Claude Code Desktop app does not receive it: the plugin is essential there. Install it in every case. Without the plugin, the same OAuth connection works with <code>claude mcp add --transport http --scope user kerno https://api.kerno.md/mcp</code>, then <code>/mcp</code>.</p>
+
+<h2 id="codex">Codex</h2>
+<p>In a terminal, then authorise access in the browser that opens:</p>
+<pre><code>codex mcp add kerno --url https://api.kerno.md/mcp
+codex mcp login kerno</code></pre>
+<p>The connection works for Codex on the command line, in the editor and in the app.</p>
+
+<h2 id="chatgpt">ChatGPT</h2>
+<ol>
+  <li>On <a href="https://chatgpt.com/plugins">chatgpt.com</a>, in a browser, open <strong>Plugins</strong> in the sidebar.</li>
+  <li>Click <strong>Add</strong> in the top right corner, then <strong>Add custom MCP server</strong>.</li>
+  <li>Name: <code>Kerno</code>. Connection: <strong>Server URL</strong>, <code>https://api.kerno.md/mcp</code>. Authentication: <strong>OAuth</strong>. Icon (optional): <a href="../../kerno-icon-256.png" download>kerno-icon-256.png</a>.</li>
+  <li>Tick <strong>I understand and want to continue</strong>, then create the plugin. The Kerno console opens: sign in, choose your workspace and click <strong>Authorize</strong>.</li>
+  <li>Install the plugin, then in a new conversation type <code>@</code> and choose Kerno.</li>
+</ol>
+<p>There is no longer a “developer mode” to turn on: you add the server straight from Plugins. The ChatGPT mobile app cannot add an MCP server: do it on the web, and it is then tied to your account. According to OpenAI, writing (saving to Kerno) requires a ChatGPT Business or Enterprise/Edu plan; on the Pro plan, only the read tools are available. In a Business workspace, only admins and owners can add the server. If Kerno adds tools, open the plugin and click <strong>Refresh</strong>.</p>
+
+<h2 id="others">Cursor, Antigravity, other MCP clients and scripts</h2>
+<ol>
+  <li>In the <a href="https://console.kerno.md/?lang=en">Kerno console</a>, open <strong>API keys</strong> and create a key for this tool (one key per tool or per device, revocable at any time). Its secret is shown only once.</li>
+  <li>The console then shows a ready-to-paste configuration for Cursor, for a generic MCP client and for the REST API, with the key already filled in. For Cursor, in <code>~/.cursor/mcp.json</code>:
+<pre><code>{
+  "mcpServers": {
+    "kerno": {
+      "url": "https://api.kerno.md/mcp",
+      "headers": { "Authorization": "Bearer mb_live_YOUR_KEY" }
+    }
+  }
+}</code></pre></li>
+</ol>
+<p>Any MCP client that supports Streamable HTTP works: URL <code>https://api.kerno.md/mcp</code>, header <code>Authorization: Bearer &lt;key&gt;</code>. A client that handles OAuth for MCP servers can do without a key: the URL alone is enough, and it will open the Kerno console for authorisation.</p>
+<p><strong>Antigravity</strong> (Google): the configuration goes in <code>~/.gemini/config/mcp_config.json</code>, with the key <code>serverUrl</code> instead of <code>url</code>. See <a href="../../en/antigravity/">Connect Kerno to Antigravity</a>.</p>
+
+<h2 id="examples">Examples</h2>
+<ul>
+  <li>“Remember that the launch is set for 3 March.” Then, in another conversation: “What did we decide about the launch?”</li>
+  <li>“Note my writing preferences: short sentences, no jargon.”</li>
+  <li>“Where is the Atlas project at?” Claude rereads the project’s state and decisions before answering.</li>
+  <li>“Put this in the Peugeot folder and share it with tom@example.com, read-only.” Claude saves it, tells you what will be shared and with whom, and sends the invitation once you say yes. “Let Tom write too” or “stop sharing Peugeot” works the same way.</li>
+</ul>
+
+<h2 id="tools">Tools</h2>
+<table>
+  <thead><tr><th>Tool</th><th>Purpose</th><th>Type</th></tr></thead>
+  <tbody>
+    <tr><td><code>memory_list</code></td><td>List the topics in memory</td><td>read</td></tr>
+    <tr><td><code>memory_read</code></td><td>Read a topic</td><td>read</td></tr>
+    <tr><td><code>memory_assemble</code></td><td>Assemble several topics into one document</td><td>read</td></tr>
+    <tr><td><code>memory_export</code></td><td>Export the memory as a portable archive</td><td>read</td></tr>
+    <tr><td><code>memory_write</code></td><td>Save the state of a topic (versioned write)</td><td>write</td></tr>
+    <tr><td><code>memory_append</code></td><td>Add a dated entry to a log</td><td>write</td></tr>
+    <tr><td><code>memory_claim</code>, <code>memory_release</code></td><td>Reserve a topic while it is being changed</td><td>write</td></tr>
+    <tr><td><code>memory_restore</code></td><td>Go back to an earlier version of a topic (undo)</td><td>write</td></tr>
+    <tr><td><code>memory_review</code></td><td>Find what to tidy: duplicates, conflicting decisions, notes to fold in</td><td>read</td></tr>
+    <tr><td><code>memory_changes</code></td><td>See what changed since the last visit</td><td>read</td></tr>
+    <tr><td><code>memory_comment</code></td><td>Comment on a document without rewriting it (threads, replies, resolved)</td><td>write</td></tr>
+    <tr><td><code>memory_import</code></td><td>Bring documents from Notion, Drive, Microsoft 365 or files, without duplicates</td><td>write</td></tr>
+    <tr><td><code>memory_timeline</code></td><td>Get a project's dated events, for a timeline or a schedule</td><td>read</td></tr>
+    <tr><td><code>memory_delete</code></td><td>Permanently delete a topic (after your confirmation)</td><td>write</td></tr>
+    <tr><td><code>memory_share</code></td><td>Share a folder or topic with a person or an organisation (after your confirmation)</td><td>sharing</td></tr>
+    <tr><td><code>memory_shares</code></td><td>List what is shared and with whom</td><td>sharing</td></tr>
+    <tr><td><code>memory_share_update</code></td><td>Switch a share from read to write, or back</td><td>sharing</td></tr>
+    <tr><td><code>memory_unshare</code></td><td>Withdraw a share</td><td>sharing</td></tr>
+  </tbody>
+</table>
+
+<h2 id="your-data">Your data</h2>
+<p>Kerno only stores what you or your agents write to it, in Paris, and reads neither your conversations nor your files. Each connection is an API key in your name, visible and revocable in the console. See the <a href="../../en/privacy/">privacy policy</a> and the <a href="../../en/terms/">terms and conditions</a>. Any question: <a href="mailto:support@kerno.md">support@kerno.md</a>.</p>
+</div></div></main>
+<footer class="foot">
+  <div class="wrap foot-grid">
+    <div class="foot-brand">
+      <a class="logo" href="../../en/" aria-label="Kerno, home"><svg class="logotype" viewBox="0 0 44 7" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path fill="currentColor" d="M7 0h1v1h-1zM43 0h1v1h-1zM7 1h1v1h-1zM43 1h1v1h-1zM0 2h1v1h-1zM4 2h1v1h-1zM7 2h1v1h-1zM10 2h1v1h-1zM13 2h2v1h-2zM17 2h1v1h-1zM19 2h2v1h-2zM22 2h3v1h-3zM28 2h2v1h-2zM34 2h2v1h-2zM37 2h1v1h-1zM41 2h3v1h-3zM7 3h1v1h-1zM9 3h1v1h-1zM12 3h1v1h-1zM15 3h1v1h-1zM17 3h2v1h-2zM22 3h1v1h-1zM25 3h1v1h-1zM27 3h1v1h-1zM30 3h1v1h-1zM34 3h1v1h-1zM36 3h1v1h-1zM38 3h1v1h-1zM40 3h1v1h-1zM43 3h1v1h-1zM7 4h2v1h-2zM12 4h4v1h-4zM17 4h1v1h-1zM22 4h1v1h-1zM25 4h1v1h-1zM27 4h1v1h-1zM30 4h1v1h-1zM34 4h1v1h-1zM36 4h1v1h-1zM38 4h1v1h-1zM40 4h1v1h-1zM43 4h1v1h-1zM7 5h1v1h-1zM9 5h1v1h-1zM12 5h1v1h-1zM17 5h1v1h-1zM22 5h1v1h-1zM25 5h1v1h-1zM27 5h1v1h-1zM30 5h1v1h-1zM34 5h1v1h-1zM36 5h1v1h-1zM38 5h1v1h-1zM40 5h1v1h-1zM43 5h1v1h-1zM0 6h1v1h-1zM4 6h1v1h-1zM7 6h1v1h-1zM10 6h1v1h-1zM13 6h3v1h-3zM17 6h1v1h-1zM22 6h1v1h-1zM25 6h1v1h-1zM28 6h2v1h-2zM34 6h1v1h-1zM36 6h1v1h-1zM38 6h1v1h-1zM41 6h3v1h-3z"/><path class="pt" d="M2 4h1v1h-1zM32 6h1v1h-1z"/></svg></a>
+      <p>The headless workspace. To get everyone on the same page.</p>
+    </div>
+    <nav aria-labelledby="f-produit">
+      <h2 id="f-produit" class="foot-h">Product</h2>
+      <ul>
+        <li><a href="../../en/#how-it-works">How it works</a></li>
+        <li><a href="../../en/#sovereignty">Your data</a></li>
+        <li><a href="../../en/#faq">FAQ</a></li>
+        <li><a href="../../en/claude/">Kerno in Claude</a></li>
+        <li><a href="../../en/antigravity/">Kerno in Antigravity</a></li>
+        <li><a href="../../en/ai-agent-project-management/">Kerno for your projects</a></li>
+        <li><a href="../../en/use-cases/">Use cases</a></li>
+        <li><a href="../../en/guides/">Guides</a></li>
+        <li><a href="../../en/developers/">Developers</a></li>
+        <li><a href="https://github.com/EtienneLescot/kerno">Source code (GitHub)</a></li>
+      </ul>
+    </nav>
+    <nav aria-labelledby="f-legal">
+      <h2 id="f-legal" class="foot-h">Legal</h2>
+      <ul>
+        <li><a href="../../en/legal-notice/">Legal notice</a></li>
+        <li><a href="../../en/terms/">Terms and conditions</a></li>
+        <li><a href="../../en/withdrawal/">Withdrawal</a></li>
+        <li><a href="../../en/privacy/">Privacy</a></li>
+        <li><a href="../../en/dpa/">Data processing (DPA)</a></li>
+        <li><a href="../../en/export/">Data export</a></li>
+      </ul>
+    </nav>
+    <nav aria-labelledby="f-contact">
+      <h2 id="f-contact" class="foot-h">Contact</h2>
+      <ul>
+        <li><a href="mailto:contact@kerno.md">contact@kerno.md</a></li>
+        <li><a href="mailto:support@kerno.md">support@kerno.md</a></li>
+        <li><a href="../../en/security/#report">Report a vulnerability</a></li>
+        <li><a href="../../en/terms/#reporting">Report illegal content</a></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="wrap foot-base">
+    <p>© 2026 Kerno. Website hosted on GitHub Pages.</p>
+    <p><a href="https://github.com/EtienneLescot/kerno">Open source under the AGPL-3.0 licence</a></p>
+    <p>Kerno does not track visits.</p>
+    <p><a class="foot-lang" href="../../claude/" hreflang="fr" lang="fr">Français</a></p>
+  </div>
+</footer>
+</body>
+</html>

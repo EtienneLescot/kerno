@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Export des données et changement de fournisseur · Kerno</title>
+<meta name="description" content="Récupérer vos données Kerno à tout moment : méthodes d’export, format ouvert kerno-export/1, archive ZIP, journal d’audit, interfaces et limites connues.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://kerno.md/export/">
+<link rel="alternate" hreflang="fr" href="https://kerno.md/export/">
+<link rel="alternate" hreflang="en" href="https://kerno.md/en/export/">
+<link rel="alternate" hreflang="x-default" href="https://kerno.md/export/">
+<meta name="theme-color" content="#0B2E8C">
+<meta name="color-scheme" content="light dark">
+<link rel="preload" href="../assets/inter-latin-wght-normal.3100e775e8.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/inter-tight-latin-wght-normal.77fefe8ca1.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/site.a616397d2a.css">
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Kerno">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:locale:alternate" content="en_GB">
+
+<meta property="og:title" content="Export des données et changement de fournisseur · Kerno">
+<meta property="og:description" content="Récupérer vos données Kerno à tout moment : méthodes d’export, format ouvert kerno-export/1, archive ZIP, journal d’audit, interfaces et limites connues.">
+<meta property="og:url" content="https://kerno.md/export/">
+<meta property="og:image" content="https://kerno.md/og-image.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Kerno. Changez d’outil, gardez le fil. L’espace de travail headless. Pour mettre tout le monde à la page. Hébergé en France.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://kerno.md/#organisation","name":"Kerno","url":"https://kerno.md/","logo":{"@type":"ImageObject","url":"https://kerno.md/icon-512.png","width":512,"height":512},"email":"contact@kerno.md","contactPoint":[{"@type":"ContactPoint","contactType":"customer support","email":"support@kerno.md","availableLanguage":["fr","en"]}]},{"@type":"WebSite","@id":"https://kerno.md/#site","url":"https://kerno.md/","name":"Kerno","inLanguage":["fr-FR","en-GB"],"publisher":{"@id":"https://kerno.md/#organisation"}},{"@type":"WebPage","@id":"https://kerno.md/export/#page","url":"https://kerno.md/export/","name":"Export des données","description":"Récupérer vos données Kerno à tout moment : méthodes d’export, format ouvert kerno-export/1, archive ZIP, journal d’audit, interfaces et limites connues.","inLanguage":"fr-FR","isPartOf":{"@id":"https://kerno.md/#site"},"dateModified":"2026-12-10","breadcrumb":{"@id":"https://kerno.md/export/#fil"}},{"@type":"BreadcrumbList","@id":"https://kerno.md/export/#fil","itemListElement":[{"@type":"ListItem","position":1,"name":"Accueil","item":"https://kerno.md/"},{"@type":"ListItem","position":2,"name":"Export des données","item":"https://kerno.md/export/"}]}]}</script>
+</head>
+<body>
+<a class="skip" href="#contenu">Aller au contenu</a>
+<header class="bar">
+  <div class="wrap bar-in">
+    <a class="logo" href="../" aria-label="Kerno, accueil"><svg class="logotype" viewBox="0 0 44 7" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path fill="currentColor" d="M7 0h1v1h-1zM43 0h1v1h-1zM7 1h1v1h-1zM43 1h1v1h-1zM0 2h1v1h-1zM4 2h1v1h-1zM7 2h1v1h-1zM10 2h1v1h-1zM13 2h2v1h-2zM17 2h1v1h-1zM19 2h2v1h-2zM22 2h3v1h-3zM28 2h2v1h-2zM34 2h2v1h-2zM37 2h1v1h-1zM41 2h3v1h-3zM7 3h1v1h-1zM9 3h1v1h-1zM12 3h1v1h-1zM15 3h1v1h-1zM17 3h2v1h-2zM22 3h1v1h-1zM25 3h1v1h-1zM27 3h1v1h-1zM30 3h1v1h-1zM34 3h1v1h-1zM36 3h1v1h-1zM38 3h1v1h-1zM40 3h1v1h-1zM43 3h1v1h-1zM7 4h2v1h-2zM12 4h4v1h-4zM17 4h1v1h-1zM22 4h1v1h-1zM25 4h1v1h-1zM27 4h1v1h-1zM30 4h1v1h-1zM34 4h1v1h-1zM36 4h1v1h-1zM38 4h1v1h-1zM40 4h1v1h-1zM43 4h1v1h-1zM7 5h1v1h-1zM9 5h1v1h-1zM12 5h1v1h-1zM17 5h1v1h-1zM22 5h1v1h-1zM25 5h1v1h-1zM27 5h1v1h-1zM30 5h1v1h-1zM34 5h1v1h-1zM36 5h1v1h-1zM38 5h1v1h-1zM40 5h1v1h-1zM43 5h1v1h-1zM0 6h1v1h-1zM4 6h1v1h-1zM7 6h1v1h-1zM10 6h1v1h-1zM13 6h3v1h-3zM17 6h1v1h-1zM22 6h1v1h-1zM25 6h1v1h-1zM28 6h2v1h-2zM34 6h1v1h-1zM36 6h1v1h-1zM38 6h1v1h-1zM41 6h3v1h-3z"/><path class="pt" d="M2 4h1v1h-1zM32 6h1v1h-1z"/></svg></a>
+    <nav class="bar-nav" aria-label="Navigation principale">
+      <ul class="nav-l"><li><a href="../#fonctionnement">Fonctionnement</a></li><li><a href="../securite/">Sécurité</a></li></ul>
+      <a class="nav-gh" href="https://github.com/EtienneLescot/kerno" aria-label="Code source de Kerno sur GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+      <details class="lang">
+        <summary aria-label="Langue : français. Changer de langue"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.25"/><path d="M2.75 10h14.5M10 2.75c2 2.1 3 4.5 3 7.25s-1 5.15-3 7.25c-2-2.1-3-4.5-3-7.25s1-5.15 3-7.25z"/></svg><span aria-hidden="true">FR</span></summary>
+        <ul class="lang-list">
+          <li><a href="../export/" lang="fr" aria-current="true">Français</a></li>
+          <li><a href="../en/export/" hreflang="en" lang="en">English</a></li>
+        </ul>
+      </details>
+      
+      <a class="btn btn-light btn-sm bar-cta" href="../liste-attente/">Liste d’attente</a>
+      <details class="menu">
+        <summary aria-label="Menu"><svg class="m-open" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14"/></svg><svg class="m-close" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></summary>
+        <ul class="menu-list"><li><a href="../#fonctionnement">Fonctionnement</a></li><li><a href="../securite/">Sécurité</a></li><li><a href="https://github.com/EtienneLescot/kerno">GitHub</a></li><li class="menu-cta"><a href="../liste-attente/">Liste d’attente</a></li></ul>
+      </details>
+    </nav>
+  </div>
+</header>
+<main id="contenu" class="doc"><div class="wrap doc-wrap"><header class="doc-head">
+    <h1>Export des données</h1>
+    <p class="lead">Méthodes, formats ouverts et limites connues, pour récupérer vos données et changer de fournisseur.</p>
+    
+    
+  </header><nav class="toc" aria-labelledby="toc-h"><h2 id="toc-h" class="toc-h">Sommaire</h2><ol><li><a href="#methodes">Méthodes d’export</a></li><li><a href="#jsonl">Format kerno-export/1 (JSON Lines)</a></li><li><a href="#zip">Archive ZIP</a></li><li><a href="#audit">Journal d’audit</a></li><li><a href="#configuration">Configuration de l’organisation</a></li><li><a href="#limites">Limites connues</a></li><li><a href="#interfaces">Interfaces ouvertes</a></li></ol></nav><div class="prose">
+<p>Vos données vous appartiennent : vous pouvez les récupérer à tout moment, gratuitement, sans préavis et sans nous demander quoi que ce soit, puis les importer ailleurs. Cette page décrit les méthodes d’export, les formats et leurs limites connues. La procédure de changement de fournisseur et ses délais figurent à l’<a href="../cgu/#reversibilite">article 8 des conditions générales</a>.</p>
+
+<h2 id="methodes">Méthodes d’export</h2>
+<ul>
+  <li><strong>Depuis un agent</strong> : l’outil MCP <code>memory_export</code> renvoie un lien de téléchargement à usage unique, valable 15 minutes.</li>
+  <li><strong>Par l’API REST</strong> : <code>GET https://api.kerno.md/v1/export</code>, avec une clé API, renvoie le flux directement.</li>
+  <li><strong>Depuis la console</strong> : « Paramètres », puis « Préparer l’export » pour les contenus ; « Journal d’audit », puis « Exporter » pour le journal.</li>
+</ul>
+<p>Paramètres de l’export des contenus : <code>format</code> (<code>jsonl</code> par défaut, ou <code>zip</code>), <code>prefix</code> (motif de chemin, tout par défaut), <code>include_events</code> (journaux d’événements, oui par défaut), <code>include_shared</code> (contenus reçus par un partage, non par défaut). L’export n’est jamais facturé et reste possible quand l’organisation est en accès restreint ou suspendue.</p>
+
+<h2 id="jsonl">Format kerno-export/1 (JSON Lines)</h2>
+<p>Un fichier texte UTF-8, un objet JSON par ligne (<a href="https://jsonlines.org/">JSON Lines</a>, <a href="https://www.rfc-editor.org/rfc/rfc8259">RFC 8259</a>), dates au format ISO 8601 en UTC. Il se réimporte tel quel dans Kerno (<code>POST /v1/import</code>) et se lit avec n’importe quel outil JSON.</p>
+<ol>
+  <li>Une ligne <code>manifest</code> : <code>format</code> (« kerno-export/1 »), <code>org</code> (identifiant de l’organisation), <code>prefix</code>, <code>generated_at</code>, <code>snapshot</code> (« per-topic » : chaque sujet est lu de façon cohérente).</li>
+  <li>Pour chaque sujet, une ligne <code>topic</code> : <code>path</code>, <code>version</code>, <code>content_type</code> (<code>text/markdown</code>, <code>application/json</code> ou <code>text/plain</code>), <code>content</code>, <code>created_at</code>, <code>updated_at</code>, <code>updated_by</code>, <code>expires_at</code>.</li>
+  <li>Puis ses événements, une ligne <code>event</code> chacun : <code>path</code>, <code>id</code>, <code>kind</code> (<code>append</code> ou <code>write</code>), <code>at</code>, <code>by</code>, et selon le cas <code>data</code> et <code>version</code>.</li>
+  <li>Une ligne <code>end</code> : nombre de sujets et d’événements, et <code>sha256</code>, empreinte SHA-256 de toutes les lignes précédentes, pour vérifier que le fichier est complet.</li>
+</ol>
+<p>Les auteurs (<code>updated_by</code>, <code>by</code>) sont des objets <code>{ type, id, org, label }</code>, où <code>type</code> vaut <code>user</code>, <code>api_key</code>, <code>service_account</code> ou <code>system</code>. <code>label</code> est l’auteur lisible : « Etienne via Claude » (la personne et l’outil, pour votre organisation ; <code>user</code> et <code>tool</code> les donnent séparément, <code>name</code> le nom de la clé), « @partenaire via Claude » ou « @partenaire via API key » pour une écriture d’une autre organisation (jamais le nom ni l’e-mail de la personne), « Kerno » pour le système ; à défaut, l’identifiant <code>org/type:id</code>. Les chemins des contenus reçus par un partage commencent par <code>@organisation/</code>.</p>
+<pre><code>{"type":"manifest","format":"kerno-export/1","org":"acme","prefix":"*","generated_at":"2026-11-27T09:00:00.000Z","snapshot":"per-topic"}
+{"type":"topic","path":"projets/atlas","version":3,"content_type":"text/markdown","content":"# Atlas","created_at":"2026-11-02T10:00:00.000Z","updated_at":"2026-11-20T16:30:00.000Z","updated_by":{"type":"api_key","id":"…","org":"acme","name":"Connecteur Claude","label":"Etienne via Claude","user":"Etienne","tool":"Claude"},"expires_at":null}
+{"type":"event","path":"projets/atlas","id":"1795192200000-0","kind":"write","at":"2026-11-20T16:30:00.000Z","by":{"type":"api_key","id":"…","org":"acme","name":"Connecteur Claude","label":"Etienne via Claude","user":"Etienne","tool":"Claude"},"version":3}
+{"type":"end","topics":1,"events":1,"sha256":"…"}</code></pre>
+
+<h2 id="zip">Archive ZIP</h2>
+<p>Pour une lecture humaine : un dossier <code>kerno-&lt;organisation&gt;-&lt;date&gt;</code> contenant <code>manifest.json</code>, un fichier par sujet dans <code>topics/</code> (<code>.md</code>, <code>.json</code> ou <code>.txt</code> selon son type) avec ses métadonnées dans un fichier <code>.meta.json</code> voisin, les journaux d’événements en JSON Lines dans <code>events/</code>, et les contenus reçus par un partage dans <code>shared/@organisation/</code>.</p>
+
+<h2 id="audit">Journal d’audit</h2>
+<p>Le journal d’audit s’exporte en JSON Lines (<code>application/x-ndjson</code>), sur une période au choix. Chaque ligne décrit une action : <code>seq</code>, <code>occurred_at</code>, auteur (<code>actor_type</code>, <code>actor_id</code>, <code>actor_org_id</code>), <code>action</code>, <code>resource</code>, <code>topic_version</code>, <code>content_sha256</code>, <code>outcome</code>, <code>request_id</code>, <code>details</code>, et le chaînage <code>prev_hash</code> et <code>hash</code>, en hexadécimal.</p>
+<p>Chaque <code>hash</code> est l’empreinte SHA-256 de la concaténation des 32 octets de <code>prev_hash</code> et du JSON canonique de la ligne sans <code>prev_hash</code> ni <code>hash</code> (clés triées, sans espaces, sous-ensemble de la <a href="https://www.rfc-editor.org/rfc/rfc8785">RFC 8785</a>) ; le <code>prev_hash</code> de la première ligne vaut 32 octets nuls, ou l’ancre de la dernière purge. N’importe qui peut donc vérifier hors ligne qu’aucune ligne n’a été modifiée, retirée ou insérée. La console vérifie aussi la chaîne en ligne, et notre outil de vérification hors ligne est fourni sur simple demande.</p>
+
+<h2 id="configuration">Configuration de l’organisation</h2>
+<p>Membres et rôles, équipes, comptes de service, clés API (sans leur secret), droits, partages et domaines se lisent en JSON par l’API de la console (<code>https://console.kerno.md/api/cp/orgs/&lt;id&gt;/members</code>, <code>/teams</code>, <code>/service-accounts</code>, <code>/api-keys</code>, <code>/grants</code>, <code>/shares</code>, <code>/domains</code>). La consommation et les factures sont dans « Facturation ».</p>
+
+<h2 id="limites">Limites connues</h2>
+<ul>
+  <li>Un export à la fois et 12 par heure pour une organisation.</li>
+  <li>Les secrets des clés API ne sont pas exportables : Kerno n’en garde qu’une empreinte. Créez de nouvelles clés chez votre nouveau fournisseur.</li>
+  <li>Les données internes du service (index, caches, compteurs, files de tâches) ne sont pas exportées ; elles n’ont pas d’utilité hors de Kerno.</li>
+  <li>Les contenus reçus par un partage ne sont exportés que tant que le partage est actif, et ne sont pas réimportés : ils appartiennent à l’organisation qui les partage.</li>
+  <li>Un sujet est lu de façon cohérente, mais l’export n’est pas un instantané global : arrêtez les écritures pendant l’export si vous voulez un état figé de toute l’organisation.</li>
+</ul>
+
+<h2 id="interfaces">Interfaces ouvertes</h2>
+<p>Les interfaces de Kerno sont publiques, documentées et gratuites pour vous comme pour le fournisseur que vous choisissez : le protocole ouvert <a href="https://modelcontextprotocol.io/">Model Context Protocol</a> (MCP) sur <code>https://api.kerno.md/mcp</code>, l’API REST et l’API de la console, en JSON sur HTTPS. Une question ou besoin d’aide pour migrer : <a href="mailto:support@kerno.md">support@kerno.md</a>.</p>
+</div></div></main>
+<footer class="foot">
+  <div class="wrap foot-grid">
+    <div class="foot-brand">
+      <a class="logo" href="../" aria-label="Kerno, accueil"><svg class="logotype" viewBox="0 0 44 7" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path fill="currentColor" d="M7 0h1v1h-1zM43 0h1v1h-1zM7 1h1v1h-1zM43 1h1v1h-1zM0 2h1v1h-1zM4 2h1v1h-1zM7 2h1v1h-1zM10 2h1v1h-1zM13 2h2v1h-2zM17 2h1v1h-1zM19 2h2v1h-2zM22 2h3v1h-3zM28 2h2v1h-2zM34 2h2v1h-2zM37 2h1v1h-1zM41 2h3v1h-3zM7 3h1v1h-1zM9 3h1v1h-1zM12 3h1v1h-1zM15 3h1v1h-1zM17 3h2v1h-2zM22 3h1v1h-1zM25 3h1v1h-1zM27 3h1v1h-1zM30 3h1v1h-1zM34 3h1v1h-1zM36 3h1v1h-1zM38 3h1v1h-1zM40 3h1v1h-1zM43 3h1v1h-1zM7 4h2v1h-2zM12 4h4v1h-4zM17 4h1v1h-1zM22 4h1v1h-1zM25 4h1v1h-1zM27 4h1v1h-1zM30 4h1v1h-1zM34 4h1v1h-1zM36 4h1v1h-1zM38 4h1v1h-1zM40 4h1v1h-1zM43 4h1v1h-1zM7 5h1v1h-1zM9 5h1v1h-1zM12 5h1v1h-1zM17 5h1v1h-1zM22 5h1v1h-1zM25 5h1v1h-1zM27 5h1v1h-1zM30 5h1v1h-1zM34 5h1v1h-1zM36 5h1v1h-1zM38 5h1v1h-1zM40 5h1v1h-1zM43 5h1v1h-1zM0 6h1v1h-1zM4 6h1v1h-1zM7 6h1v1h-1zM10 6h1v1h-1zM13 6h3v1h-3zM17 6h1v1h-1zM22 6h1v1h-1zM25 6h1v1h-1zM28 6h2v1h-2zM34 6h1v1h-1zM36 6h1v1h-1zM38 6h1v1h-1zM41 6h3v1h-3z"/><path class="pt" d="M2 4h1v1h-1zM32 6h1v1h-1z"/></svg></a>
+      <p>L’espace de travail headless. Pour mettre tout le monde à la page.</p>
+    </div>
+    <nav aria-labelledby="f-produit">
+      <h2 id="f-produit" class="foot-h">Produit</h2>
+      <ul>
+        <li><a href="../#fonctionnement">Fonctionnement</a></li>
+        <li><a href="../#souverainete">Vos données</a></li>
+        <li><a href="../#questions">Questions</a></li>
+        <li><a href="../claude/">Kerno dans Claude</a></li>
+        <li><a href="../antigravity/">Kerno dans Antigravity</a></li>
+        <li><a href="../gestion-de-projet-agent-ia/">Kerno pour vos projets</a></li>
+        <li><a href="../cas-d-usage/">Cas d’usage</a></li>
+        <li><a href="../guides/">Guides</a></li>
+        <li><a href="../developpeurs/">Développeurs</a></li>
+        <li><a href="https://github.com/EtienneLescot/kerno">Code source (GitHub)</a></li>
+      </ul>
+    </nav>
+    <nav aria-labelledby="f-legal">
+      <h2 id="f-legal" class="foot-h">Légal</h2>
+      <ul>
+        <li><a href="../mentions-legales/">Mentions légales</a></li>
+        <li><a href="../cgu/">Conditions générales</a></li>
+        <li><a href="../retractation/">Rétractation</a></li>
+        <li><a href="../confidentialite/">Confidentialité</a></li>
+        <li><a href="../dpa/">Traitement des données (DPA)</a></li>
+        <li><a href="../export/">Export des données</a></li>
+      </ul>
+    </nav>
+    <nav aria-labelledby="f-contact">
+      <h2 id="f-contact" class="foot-h">Contact</h2>
+      <ul>
+        <li><a href="mailto:contact@kerno.md">contact@kerno.md</a></li>
+        <li><a href="mailto:support@kerno.md">support@kerno.md</a></li>
+        <li><a href="../securite/#signaler">Signaler une vulnérabilité</a></li>
+        <li><a href="../cgu/#signalement">Signaler un contenu illicite</a></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="wrap foot-base">
+    <p>© 2026 Kerno. Site hébergé par GitHub Pages.</p>
+    <p><a href="https://github.com/EtienneLescot/kerno">Logiciel libre sous licence AGPL-3.0</a></p>
+    <p>Aucune mesure d’audience par Kerno.</p>
+    <p><a class="foot-lang" href="../en/export/" hreflang="en" lang="en">English</a></p>
+  </div>
+</footer>
+</body>
+</html>
